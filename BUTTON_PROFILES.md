@@ -74,6 +74,35 @@ Set up a button like this:
   already confirmed), `release` stops it, and a `single_press` is never
   treated as the start of a hold.
 
+## Shift buttons (one button changes what another does)
+
+Any trigger can be limited to run only **while another button is held
+down** ("Only while another button is held"), or only **while it isn't**
+("Only while another button is NOT held") - set it with the shift-key icon
+on the trigger's row in the Buttons tab. Typical setup, giving button B a
+second function while A is held:
+
+1. B's normal trigger -> shift = A, "Only while ... is NOT held".
+2. A second trigger on B (same click type) -> shift = A, "Only while ... is
+   held", attached to the other action.
+
+The shift button has to report both the start and the end of a hold:
+
+| Shift button | Held | Released |
+|---|---|---|
+| Plejd (`press`/`release`) | `press` | `release` |
+| Patched Plejd (`single_press`/`long_press`/`release`) | `long_press` | `release` |
+| Shelly gen2 input (`btn_down`/`btn_up`/...`_push`) | `btn_down` | `btn_up` |
+| `binary_sensor.*` input (e.g. a Shelly channel's `*_input`) | `on` | `off` |
+
+Shelly gen1 / Dimmer 2 event entities (`single`/`long` only) can't be
+used: they never report the start of a hold. A held state expires after
+60 seconds, so a missed release can't leave a shift stuck on.
+
+The shift button's own triggers still fire when you hold it. If it also
+has a tap function, use **Short press (timed)** for it (Plejd) or
+**Single** (Shelly gen2) so holding it as a shift doesn't toggle anything.
+
 ## Built-in profiles
 
 ### Shelly (gen1) button — `shelly_gen1_click`

@@ -581,6 +581,17 @@ const STRINGS = {
     click_type_short_press_timed: "Short press (timed)",
     click_type_long_press_timed: "Long press (timed)",
     click_type_hold: "Hold",
+    click_type_triple: "Triple press",
+    log_outcome_shift_mismatch: "ignored (shift button condition not met)",
+    shift_title: "Shift button",
+    shift_mode_none: "Always",
+    shift_mode_held: "Only while another button is held",
+    shift_mode_not_held: "Only while another button is NOT held",
+    shift_entity_placeholder: "Shift button entity (event.* or binary_sensor.*)",
+    shift_summary_held: "while {entity} is held",
+    shift_summary_not_held: "while {entity} is not held",
+    shift_help: "Like a shift key: the trigger only runs while (or while not) another physical button is held down. Works with buttons that report both press and release - Plejd, Shelly gen2 (btn_down/btn_up) or a binary_sensor input. To give a button a second function, add one trigger with \"Only while ... is held\" and keep the normal one as \"Only while ... is NOT held\".",
+    shift_save: "Save",
     custom_long_press_threshold_label: "Custom long-press threshold",
     trigger_source_entity: "Entity",
     trigger_source_event: "Device event",
@@ -872,6 +883,17 @@ const STRINGS = {
     click_type_short_press_timed: "Kort tryck (tidsbaserat)",
     click_type_long_press_timed: "Långt tryck (tidsbaserat)",
     click_type_hold: "Håll in",
+    click_type_triple: "Trippeltryck",
+    log_outcome_shift_mismatch: "ignorerad (shift-knappens villkor uppfylldes inte)",
+    shift_title: "Shift-knapp",
+    shift_mode_none: "Alltid",
+    shift_mode_held: "Bara medan en annan knapp hålls in",
+    shift_mode_not_held: "Bara när en annan knapp INTE hålls in",
+    shift_entity_placeholder: "Shift-knappens entitet (event.* eller binary_sensor.*)",
+    shift_summary_held: "medan {entity} hålls in",
+    shift_summary_not_held: "när {entity} inte hålls in",
+    shift_help: "Som en shift-tangent: triggern körs bara medan (eller när inte) en annan fysisk knapp hålls in. Fungerar med knappar som rapporterar både tryck och släpp - Plejd, Shelly gen2 (btn_down/btn_up) eller en binary_sensor-ingång. För att ge en knapp en andra funktion: lägg till en trigger med \"Bara medan ... hålls in\" och sätt den vanliga till \"Bara när ... INTE hålls in\".",
+    shift_save: "Spara",
     custom_long_press_threshold_label: "Egen tröskel för långtryck",
     trigger_source_entity: "Entitet",
     trigger_source_event: "Enhetsevent",
@@ -1127,6 +1149,17 @@ const STRINGS = {
     click_type_short_press_timed: "Kort trykk (tidsbasert)",
     click_type_long_press_timed: "Langt trykk (tidsbasert)",
     click_type_hold: "Hold inne",
+    click_type_triple: "Trippeltrykk",
+    log_outcome_shift_mismatch: "ignorert (shift-knappens betingelse ikke oppfylt)",
+    shift_title: "Shift-knapp",
+    shift_mode_none: "Alltid",
+    shift_mode_held: "Bare mens en annen knapp holdes inne",
+    shift_mode_not_held: "Bare når en annen knapp IKKE holdes inne",
+    shift_entity_placeholder: "Shift-knappens entitet (event.* eller binary_sensor.*)",
+    shift_summary_held: "mens {entity} holdes inne",
+    shift_summary_not_held: "når {entity} ikke holdes inne",
+    shift_help: "Som en shift-tast: triggeren kjører bare mens (eller når ikke) en annen fysisk knapp holdes inne. Fungerer med knapper som rapporterer både trykk og slipp - Plejd, Shelly gen2 (btn_down/btn_up) eller en binary_sensor-inngang.",
+    shift_save: "Lagre",
     custom_long_press_threshold_label: "Egen terskel for langt trykk",
     trigger_source_entity: "Entitet",
     trigger_source_event: "Enhetshendelse",
@@ -1341,6 +1374,17 @@ const STRINGS = {
     click_type_short_press_timed: "Kort tryk (tidsbaseret)",
     click_type_long_press_timed: "Langt tryk (tidsbaseret)",
     click_type_hold: "Hold nede",
+    click_type_triple: "Tredobbelt tryk",
+    log_outcome_shift_mismatch: "ignoreret (shift-knappens betingelse ikke opfyldt)",
+    shift_title: "Shift-knap",
+    shift_mode_none: "Altid",
+    shift_mode_held: "Kun mens en anden knap holdes nede",
+    shift_mode_not_held: "Kun når en anden knap IKKE holdes nede",
+    shift_entity_placeholder: "Shift-knappens enhed (event.* eller binary_sensor.*)",
+    shift_summary_held: "mens {entity} holdes nede",
+    shift_summary_not_held: "når {entity} ikke holdes nede",
+    shift_help: "Som en shift-tast: triggeren kører kun mens (eller når ikke) en anden fysisk knap holdes nede. Virker med knapper der rapporterer både tryk og slip - Plejd, Shelly gen2 (btn_down/btn_up) eller en binary_sensor-indgang.",
+    shift_save: "Gem",
     custom_long_press_threshold_label: "Egen tærskel for langt tryk",
     trigger_source_entity: "Entitet",
     trigger_source_event: "Enhedshændelse",
@@ -1555,6 +1599,17 @@ const STRINGS = {
     click_type_short_press_timed: "Lyhyt painallus (ajastettu)",
     click_type_long_press_timed: "Pitkä painallus (ajastettu)",
     click_type_hold: "Pidä painettuna",
+    click_type_triple: "Kolmoispainallus",
+    log_outcome_shift_mismatch: "ohitettu (shift-painikkeen ehto ei täyttynyt)",
+    shift_title: "Shift-painike",
+    shift_mode_none: "Aina",
+    shift_mode_held: "Vain kun toista painiketta pidetään painettuna",
+    shift_mode_not_held: "Vain kun toista painiketta EI pidetä painettuna",
+    shift_entity_placeholder: "Shift-painikkeen entiteetti (event.* tai binary_sensor.*)",
+    shift_summary_held: "kun {entity} on painettuna",
+    shift_summary_not_held: "kun {entity} ei ole painettuna",
+    shift_help: "Kuin shift-näppäin: liipaisin suoritetaan vain kun (tai kun ei) toista fyysistä painiketta pidetään painettuna. Toimii painikkeilla, jotka ilmoittavat sekä painalluksen että vapautuksen - Plejd, Shelly gen2 (btn_down/btn_up) tai binary_sensor-tulo.",
+    shift_save: "Tallenna",
     custom_long_press_threshold_label: "Oma kynnysarvo pitkälle painallukselle",
     trigger_source_entity: "Entiteetti",
     trigger_source_event: "Laitetapahtuma",
@@ -1769,6 +1824,17 @@ const STRINGS = {
     click_type_short_press_timed: "Kurzer Druck (zeitbasiert)",
     click_type_long_press_timed: "Langer Druck (zeitbasiert)",
     click_type_hold: "Halten",
+    click_type_triple: "Dreifacher Druck",
+    log_outcome_shift_mismatch: "ignoriert (Shift-Taster-Bedingung nicht erfüllt)",
+    shift_title: "Shift-Taster",
+    shift_mode_none: "Immer",
+    shift_mode_held: "Nur während ein anderer Taster gehalten wird",
+    shift_mode_not_held: "Nur wenn ein anderer Taster NICHT gehalten wird",
+    shift_entity_placeholder: "Entität des Shift-Tasters (event.* oder binary_sensor.*)",
+    shift_summary_held: "während {entity} gehalten wird",
+    shift_summary_not_held: "wenn {entity} nicht gehalten wird",
+    shift_help: "Wie eine Umschalttaste: der Auslöser läuft nur, während (oder wenn nicht) ein anderer physischer Taster gehalten wird. Funktioniert mit Tastern, die Drücken und Loslassen melden - Plejd, Shelly Gen2 (btn_down/btn_up) oder ein binary_sensor-Eingang.",
+    shift_save: "Speichern",
     custom_long_press_threshold_label: "Eigener Schwellenwert für langen Druck",
     trigger_source_entity: "Entität",
     trigger_source_event: "Geräteereignis",
@@ -1983,6 +2049,17 @@ const STRINGS = {
     click_type_short_press_timed: "Appui court (chronométré)",
     click_type_long_press_timed: "Appui long (chronométré)",
     click_type_hold: "Maintenir",
+    click_type_triple: "Triple appui",
+    log_outcome_shift_mismatch: "ignoré (condition du bouton shift non remplie)",
+    shift_title: "Bouton shift",
+    shift_mode_none: "Toujours",
+    shift_mode_held: "Seulement pendant qu'un autre bouton est maintenu",
+    shift_mode_not_held: "Seulement quand un autre bouton n'est PAS maintenu",
+    shift_entity_placeholder: "Entité du bouton shift (event.* ou binary_sensor.*)",
+    shift_summary_held: "pendant que {entity} est maintenu",
+    shift_summary_not_held: "quand {entity} n'est pas maintenu",
+    shift_help: "Comme une touche Maj : le déclencheur ne s'exécute que pendant (ou hors) le maintien d'un autre bouton physique. Fonctionne avec les boutons qui signalent l'appui et le relâchement - Plejd, Shelly gen2 (btn_down/btn_up) ou une entrée binary_sensor.",
+    shift_save: "Enregistrer",
     custom_long_press_threshold_label: "Seuil personnalisé pour appui long",
     trigger_source_entity: "Entité",
     trigger_source_event: "Événement d'appareil",
@@ -2197,6 +2274,17 @@ const STRINGS = {
     click_type_short_press_timed: "Korte druk (getimed)",
     click_type_long_press_timed: "Lange druk (getimed)",
     click_type_hold: "Ingedrukt houden",
+    click_type_triple: "Driedubbele druk",
+    log_outcome_shift_mismatch: "genegeerd (shift-knopvoorwaarde niet voldaan)",
+    shift_title: "Shift-knop",
+    shift_mode_none: "Altijd",
+    shift_mode_held: "Alleen terwijl een andere knop ingedrukt wordt gehouden",
+    shift_mode_not_held: "Alleen als een andere knop NIET ingedrukt wordt gehouden",
+    shift_entity_placeholder: "Entiteit van de shift-knop (event.* of binary_sensor.*)",
+    shift_summary_held: "terwijl {entity} wordt vastgehouden",
+    shift_summary_not_held: "als {entity} niet wordt vastgehouden",
+    shift_help: "Als een shift-toets: de trigger draait alleen terwijl (of als niet) een andere fysieke knop ingedrukt wordt gehouden. Werkt met knoppen die zowel indrukken als loslaten melden - Plejd, Shelly gen2 (btn_down/btn_up) of een binary_sensor-ingang.",
+    shift_save: "Opslaan",
     custom_long_press_threshold_label: "Aangepaste drempel voor lange druk",
     trigger_source_entity: "Entiteit",
     trigger_source_event: "Apparaatgebeurtenis",
@@ -3107,6 +3195,9 @@ class RoomFlowCard extends HTMLElement {
     const t = (this._config_data.button_triggers || []).find((x) => x.id === triggerId);
     if (!t) return;
     const shared = { name: t.name, click_type: t.click_type };
+    if (t.shift_entity_id) {
+      Object.assign(shared, { shift_entity_id: t.shift_entity_id, shift_mode: t.shift_mode || "held" });
+    }
     if (t.source === "event") {
       Object.assign(shared, { source: "event", profile: t.profile, event_match: t.event_match });
     } else {
@@ -3145,6 +3236,10 @@ class RoomFlowCard extends HTMLElement {
     if (!isEntityTrigger && !isEventTrigger) return false;
 
     const trigger = { id: uid(), name: parsed.name, click_type: parsed.click_type || "any" };
+    if (typeof parsed.shift_entity_id === "string" && parsed.shift_entity_id) {
+      trigger.shift_entity_id = parsed.shift_entity_id;
+      trigger.shift_mode = parsed.shift_mode === "not_held" ? "not_held" : "held";
+    }
     if (isEventTrigger) {
       Object.assign(trigger, { source: "event", profile: parsed.profile, event_match: parsed.event_match });
     } else {
@@ -4577,6 +4672,39 @@ class RoomFlowCard extends HTMLElement {
       return;
     }
 
+    const editShiftBtn = e.target.closest("[data-edit-shift]");
+    if (editShiftBtn) {
+      const id = editShiftBtn.getAttribute("data-edit-shift");
+      this._shiftEditId = this._shiftEditId === id ? null : id;
+      this._render();
+      return;
+    }
+
+    const saveShiftBtn = e.target.closest("[data-save-shift]");
+    if (saveShiftBtn) {
+      const id = saveShiftBtn.getAttribute("data-save-shift");
+      const trigger = (this._config_data.button_triggers || []).find((x) => x.id === id);
+      if (!trigger) return;
+      const mode = this.querySelector(`#shift-mode-${id}`).value;
+      const entityInput = this.querySelector(`#shift-entity-${id}`);
+      const entityId = entityInput.value.trim();
+      if (mode === "none") {
+        delete trigger.shift_entity_id;
+        delete trigger.shift_mode;
+      } else {
+        if (!entityId || entityId === trigger.entity_id) {
+          this._flashFieldError(entityInput);
+          return;
+        }
+        trigger.shift_entity_id = entityId;
+        trigger.shift_mode = mode;
+      }
+      this._shiftEditId = null;
+      this._scheduleSave();
+      this._render();
+      return;
+    }
+
     const setTriggerSourceBtn = e.target.closest("[data-set-trigger-source]");
     if (setTriggerSourceBtn) {
       this._newTriggerSource = setTriggerSourceBtn.getAttribute("data-set-trigger-source");
@@ -5864,6 +5992,7 @@ class RoomFlowCard extends HTMLElement {
       any: this._t("click_type_any"),
       single: this._t("click_type_single"),
       double: this._t("click_type_double"),
+      triple: this._t("click_type_triple"),
       long: this._t("click_type_long"),
       press: this._t("click_type_press"),
       release: this._t("click_type_release"),
@@ -5881,14 +6010,40 @@ class RoomFlowCard extends HTMLElement {
                 .join(", ")})</small>`
             : `<small>(${t.entity_id})</small>`;
         const thresholdSuffix = t.long_press_ms ? ` · ${t.long_press_ms}ms` : "";
+        const shiftSuffix = t.shift_entity_id
+          ? ` · ${icon("mdi:apple-keyboard-shift")}${this._t(
+              t.shift_mode === "not_held" ? "shift_summary_not_held" : "shift_summary_held",
+              { entity: t.shift_entity_id }
+            )}`
+          : "";
+        const shiftMode = t.shift_entity_id ? t.shift_mode || "held" : "none";
+        const shiftEditor =
+          this._shiftEditId === t.id
+            ? `
+        <div class="rf-card" style="margin:-4px 0 8px 0">
+          <div class="rf-card-title">${icon("mdi:apple-keyboard-shift")}${this._t("shift_title")}</div>
+          <div class="rf-help" style="margin-top:0">${this._t("shift_help")}</div>
+          <div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <select id="shift-mode-${t.id}">
+              ${["none", "held", "not_held"]
+                .map((m) => `<option value="${m}" ${m === shiftMode ? "selected" : ""}>${this._t(`shift_mode_${m}`)}</option>`)
+                .join("")}
+            </select>
+            <input id="shift-entity-${t.id}" list="all-entities-list" placeholder="${this._t("shift_entity_placeholder")}"
+              value="${t.shift_entity_id || ""}" style="width:260px" />
+            <button class="rf-btn" data-save-shift="${t.id}">${icon("mdi:check")}${this._t("shift_save")}</button>
+          </div>
+        </div>`
+            : "";
         return `
         <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:10px;margin-bottom:8px">
-          <span style="display:flex;align-items:center;gap:8px">${icon("mdi:gesture-tap-button")}<b>${t.name}</b> ${summary} · ${clickTypeLabels[t.click_type] || clickTypeLabels.any}${thresholdSuffix}</span>
+          <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${icon("mdi:gesture-tap-button")}<b>${t.name}</b> ${summary} · ${clickTypeLabels[t.click_type] || clickTypeLabels.any}${thresholdSuffix}${shiftSuffix}</span>
           <span style="display:flex;gap:4px">
+            <button class="rf-icon-btn" data-edit-shift="${t.id}" title="${this._t("shift_title")}">${icon("mdi:apple-keyboard-shift")}</button>
             <button class="rf-icon-btn" data-copy-button-trigger="${t.id}" title="${this._t("copy_trigger_button")}">${icon("mdi:content-copy")}</button>
             <button class="rf-icon-btn rf-danger" data-remove-button-trigger="${t.id}">${icon("mdi:close")}</button>
           </span>
-        </div>`;
+        </div>${shiftEditor}`;
       })
       .join("");
 
@@ -5937,6 +6092,7 @@ class RoomFlowCard extends HTMLElement {
               <option value="any">${clickTypeLabels.any}</option>
               <option value="single">${clickTypeLabels.single}</option>
               <option value="double">${clickTypeLabels.double}</option>
+              <option value="triple">${clickTypeLabels.triple}</option>
               <option value="long">${clickTypeLabels.long}</option>
               <option value="press">${clickTypeLabels.press}</option>
               <option value="release">${clickTypeLabels.release}</option>

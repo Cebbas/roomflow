@@ -1,7 +1,7 @@
 import uuid
 
 DOMAIN = "roomflow"
-VERSION = "0.0.71"
+VERSION = "0.0.72"
 STORAGE_KEY = "roomflow.rooms"
 STORAGE_VERSION = 1
 
@@ -535,6 +535,20 @@ DEFAULT_LONG_PRESS_MS = 500
 # classification after the fact - so hold_dim only works on an
 # entity-based trigger pointed at a live-updating input entity.
 CLICK_TYPE_HOLD = "hold"
+
+# "Shift" for a button trigger: an optional shift_entity_id (another
+# physical button) plus shift_mode - "held" runs the trigger only while
+# that button is being held down right now, "not_held" only while it
+# isn't. Mirrors HA's "Button is being held" condition (2026.12) inside
+# RoomFlow, so it works with any button whose entity reports both the
+# start and the end of a hold (Plejd press/release, Shelly gen2
+# btn_down/btn_up, a binary_sensor input) - see _button_held_transition.
+SHIFT_MODE_HELD = "held"
+SHIFT_MODE_NOT_HELD = "not_held"
+# A button counts as held for at most this long after its last "down"
+# signal, so a missed release (BLE mesh dropout) can't leave a shift
+# stuck on forever.
+SHIFT_MAX_HOLD_SECONDS = 60
 
 # Small brightness step (0-255 scale) per hold_dim tick and the interval
 # between ticks: a full 1->255 sweep in ~6.5s, slow enough to let go at

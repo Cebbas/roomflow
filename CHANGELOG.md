@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- **Shift buttons: a button does something else while another is held.**
+  Any button trigger can now get a shift condition (`shift_entity_id` +
+  `shift_mode` "held"/"not_held", the shift-key icon on the trigger's row
+  in the Buttons tab): it only runs while that other physical button is
+  held down right now, or only while it isn't. RoomFlow's take on HA
+  2026.12's new "Button is being held" condition - which only works with
+  ZHA/ISY buttons so far, none of the Plejd/Shelly buttons here. Held state
+  comes from each shift button's own press/release (`_button_held_transition`:
+  Plejd press/long_press -> release, Shelly gen2 btn_down -> btn_up, a
+  binary_sensor input's on/off; hold_start/hold_end too) and expires after
+  60s (`SHIFT_MAX_HOLD_SECONDS`) so a missed release can't leave it stuck.
+  A hold-to-dim trigger only gates the start of a hold - letting go always
+  stops the ramp. A blocked press is logged as "shift_mismatch". Shelly
+  gen1/Dimmer 2 event entities (`single`/`long` only) can't be shift
+  buttons: they never report the start of a hold.
+
+- **Triple press as a click type.** Matches `triple_push` (Shelly gen2,
+  e.g. Nadines rum knappar) and `triple` (Shelly gen1 `shelly.click`) via
+  the usual substring match.
+
 - **"Restore after" per condition: hand button devices back when it
   ends.** A button-controlled device (left alone by the schedule) that a
   condition turned on - e.g. a hall ceiling light lit by Städning -

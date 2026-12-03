@@ -12,7 +12,7 @@ from homeassistant.components import panel_custom
 from homeassistant.components.frontend import async_remove_panel
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, Event, ServiceCall
+from homeassistant.core import HomeAssistant, Event, ServiceCall, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.service import async_register_admin_service
@@ -79,6 +79,8 @@ from .const import (
     CLICK_TYPE_LONG_TIMED,
     DEFAULT_LONG_PRESS_MS,
     CLICK_TYPE_HOLD,
+    SHIFT_MODE_NOT_HELD,
+    SHIFT_MAX_HOLD_SECONDS,
     HOLD_DIM_STEP,
     HOLD_DIM_INTERVAL_SECONDS,
     HOLD_DIM_MAX_SECONDS,
@@ -321,6 +323,55 @@ def _click_type_matches(trigger: dict, event: Event) -> bool:
     return _click_type_value_matches(
         trigger.get("click_type"), new_state.state, (new_state.attributes or {}).get("event_type")
     )
+
+
+def _button_held_transition(entity_id: str, new_state) -> bool | None:
+    """What one state change of a button entity says about whether that
+    button is physically held down right now: True (pressed/held), False
+    (let go, or a completed tap that already ended) or None (no hold
+    information, e.g. a Shelly gen1 "long" classified after the fact).
+    Covers a binary_sensor input ("on" while held), Plejd press/release
+    (and the patched long_press/single_press), Shelly gen2 btn_down/
+    btn_up and hold_start/hold_end-style vocabularies."""
+    if new_state is None or new_state.state in ("unavailable", "unknown"):
+        return False
+    if entity_id.split(".")[0] == "binary_sensor":
+        return new_state.state == "on"
+    candidates = [
+        (new_state.state or "").lower(),
+        ((new_state.attributes or {}).get("event_type") or "").lower(),
+    ]
+    # Release first: "hold_end"/"long_release" also contain a "held" word.
+    if any(k in c for c in candidates for k in ("release", "btn_up", "hold_end", "hold_stop")):
+        return False
+    if any(k in c for c in candidates for k in ("single", "double", "triple", "short")):
+        return False
+    if any(c == "press" or k in c for c in candidates for k in ("long_press", "btn_down", "hold", "held")):
+        return True
+    return None
+
+
+def _button_is_held(hass: HomeAssistant, entity_id: str) -> bool:
+    """True if this button entity is being held down right now - read
+    live for a binary_sensor, otherwise from the press/release tracking
+    _setup_button_listeners keeps for every shift button."""
+    if entity_id.split(".")[0] == "binary_sensor":
+        state = hass.states.get(entity_id)
+        return state is not None and state.state == "on"
+    since = hass.data[DOMAIN].get("held_buttons", {}).get(entity_id)
+    if since is None:
+        return False
+    return (dt_util.utcnow() - since).total_seconds() <= SHIFT_MAX_HOLD_SECONDS
+
+
+def _shift_ok(hass: HomeAssistant, trigger: dict) -> bool:
+    """True if a button trigger's optional shift condition allows it to
+    run right now (no shift_entity_id set = always)."""
+    shift_entity_id = trigger.get("shift_entity_id")
+    if not shift_entity_id:
+        return True
+    held = _button_is_held(hass, shift_entity_id)
+    return not held if trigger.get("shift_mode") == SHIFT_MODE_NOT_HELD else held
 
 
 def _is_stale_reconnect_event(old_state, new_state) -> bool:
@@ -835,6 +886,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data[DOMAIN].setdefault("hold_dim_timers", {})
     hass.data[DOMAIN].setdefault("hold_dim_pending", {})
     hass.data[DOMAIN].setdefault("hold_dim_direction", {})
+    hass.data[DOMAIN].setdefault("held_buttons", {})
     hass.data[DOMAIN].setdefault("motion_unsubs", [])
     hass.data[DOMAIN].setdefault("motion_off_timers", {})
     hass.data[DOMAIN].setdefault("motion_active_state", {})
@@ -1472,6 +1524,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             )
             return
 
+        if not _shift_ok(hass, trigger):
+            log_button_press(
+                hass,
+                trigger_name=trigger_name,
+                entity_id=trigger.get("entity_id"),
+                state_label=state_label,
+                outcome="shift_mismatch",
+                detail=trigger.get("shift_entity_id"),
+            )
+            return
+
         cfg = hass.data[DOMAIN]["config"]
         attachments = _button_attachments_for_trigger(cfg, trigger.get("id"))
         for room, device, attachment in attachments:
@@ -1534,6 +1597,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 state_label=state_label,
                 outcome="click_type_mismatch",
                 detail=click_type,
+            )
+            return
+
+        if not _shift_ok(hass, trigger):
+            log_button_press(
+                hass,
+                trigger_name=trigger_name,
+                entity_id=trigger.get("entity_id"),
+                state_label=state_label,
+                outcome="shift_mismatch",
+                detail=trigger.get("shift_entity_id"),
             )
             return
 
@@ -1658,6 +1732,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             )
         if not is_press and not is_release and not is_confirmed_hold:
             return
+        if not is_release and not _shift_ok(hass, trigger):
+            # Only the start of a hold is gated - a release always stops
+            # a ramp, even if the shift button was let go first.
+            log_button_press(
+                hass,
+                trigger_name=trigger_name,
+                entity_id=entity_id,
+                state_label="held",
+                outcome="shift_mismatch",
+                detail=trigger.get("shift_entity_id"),
+            )
+            return
 
         cfg = hass.data[DOMAIN]["config"]
         attachments = [
@@ -1732,6 +1818,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 state_label=state_label,
                 outcome="click_type_mismatch",
                 detail=trigger.get("click_type"),
+            )
+            return
+
+        if not _shift_ok(hass, trigger):
+            log_button_press(
+                hass,
+                trigger_name=trigger_name,
+                entity_id=trigger.get("entity_id"),
+                state_label=state_label,
+                outcome="shift_mismatch",
+                detail=trigger.get("shift_entity_id"),
             )
             return
 
@@ -1838,6 +1935,25 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             unsubs.append(
                 async_track_state_change_event(hass, [entity_id], _make_handler(trigger))
             )
+
+        # Track press/release of every button used as a shift, so a
+        # trigger's shift condition can ask "is it held right now?".
+        shift_entities = sorted({t["shift_entity_id"] for t in triggers if t.get("shift_entity_id")})
+        held = hass.data[DOMAIN].setdefault("held_buttons", {})
+        for stale in [e for e in held if e not in shift_entities]:
+            held.pop(stale, None)
+        if shift_entities:
+
+            @callback
+            def _track_held(event: Event) -> None:
+                entity_id = event.data.get("entity_id")
+                transition = _button_held_transition(entity_id, event.data.get("new_state"))
+                if transition is True:
+                    held[entity_id] = dt_util.utcnow()
+                elif transition is False:
+                    held.pop(entity_id, None)
+
+            unsubs.append(async_track_state_change_event(hass, shift_entities, _track_held))
         hass.data[DOMAIN]["button_unsubs"] = unsubs
 
     hass.data[DOMAIN]["refresh_buttons_fn"] = _setup_button_listeners

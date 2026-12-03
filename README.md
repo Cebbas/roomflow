@@ -248,9 +248,17 @@ Adding a trigger, you choose between two kinds:
   that isn't built in yet.
 
 Either kind can optionally be scoped to a **click type** — any press
-(default), single, double, or long — so one physical button can back
-several different triggers that each do something different depending on
-how it's pressed, if your hardware reports that distinction.
+(default), single, double, triple, or long — so one physical button can
+back several different triggers that each do something different depending
+on how it's pressed, if your hardware reports that distinction.
+
+Any trigger can also get a **shift button** (the shift-key icon on its
+row): it then only runs *while* another physical button is held down — or
+only while it *isn't*. Keep a button's normal trigger as "only while the
+shift button is not held" and add a second one as "only while it is held",
+and that button has two functions. Needs a shift button whose entity
+reports both press and release (Plejd, Shelly gen2 `btn_down`/`btn_up`, or
+a `binary_sensor` input) - see [BUTTON_PROFILES.md](BUTTON_PROFILES.md).
 
 Got a trigger working and want to reuse the same physical setup elsewhere
 (another install, or just documenting it for yourself)? Use the **copy**

@@ -86,6 +86,7 @@ async def async_get_config_entry_diagnostics(
                 "click_type": t.get("click_type", "any"),
                 "source": t.get("source", "entity"),
                 "profile": t.get("profile"),
+                "shift_mode": t.get("shift_mode") if t.get("shift_entity_id") else None,
             }
             for t in config.get("button_triggers", [])
         ],

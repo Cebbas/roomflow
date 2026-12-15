@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 0.0.76 - 2026-12-15
+
+- **Fix: the room menu scrolls again on phones.** The row of room chips
+  was sized to all its items and clipped at the screen edge, so rooms
+  past it couldn't be reached. It now fits the screen and scrolls
+  sideways, keeps its position across re-renders and scrolls the
+  selected item into view.
+- **Rise triggers/conditions survive a restart mid-shower.** Seeding
+  from the recorder now looks back 2 hours and treats readings more than
+  half the rise above the lowest one as an ongoing rise, not the normal
+  level. Before, a restart during a shower made the shower the average
+  and the rise couldn't trigger until it had dried out.
+
 ## 0.0.75 - 2026-12-15
 
 - **New websocket command `roomflow/save_motion_sensor`** replaces (or

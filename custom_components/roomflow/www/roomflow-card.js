@@ -2727,7 +2727,9 @@ const RF_STYLES = `
   @media (max-width: 870px) {
     .rf-layout { flex-direction: column; }
     .rf-nav {
-      width: auto; max-height: none; position: static; display: flex; gap: 6px; overflow-x: auto;
+      width: auto; max-width: 100%; max-height: none; position: static; align-self: stretch;
+      display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x pan-y;
+      -webkit-overflow-scrolling: touch; scrollbar-width: thin;
       padding: 8px; border-right: none; border-bottom: 1px solid var(--divider-color);
     }
     .rf-nav-heading { display: none; }
@@ -5943,6 +5945,8 @@ class RoomFlowCard extends HTMLElement {
     // way to open HA's sidebar on a phone or with the sidebar hidden.
     const inPanel = !this._config;
     const scrollY = this._scrollContainerTop();
+    const oldNav = this.querySelector(".rf-nav");
+    const navScroll = oldNav ? { left: oldNav.scrollLeft, top: oldNav.scrollTop } : null;
     this.innerHTML = `
       ${RF_STYLES}
       <div class="rf-root rf-app${inPanel ? "" : " rf-in-card"}">
@@ -5960,6 +5964,32 @@ class RoomFlowCard extends HTMLElement {
     `;
     this._wireMenuButton();
     this._restoreScroll(scrollY);
+    this._restoreNavScroll(navScroll);
+  }
+
+  // The re-render also rebuilds the menu; keep its own scroll (a row of
+  // chips on a phone) and make sure the selected item is visible.
+  _restoreNavScroll(navScroll) {
+    const nav = this.querySelector(".rf-nav");
+    if (!nav) return;
+    if (navScroll) {
+      nav.scrollLeft = navScroll.left;
+      nav.scrollTop = navScroll.top;
+    }
+    const active = nav.querySelector(".rf-nav-item.active");
+    if (!active) return;
+    const horizontal = nav.scrollWidth > nav.clientWidth + 1;
+    if (horizontal) {
+      const left = active.offsetLeft - nav.offsetLeft;
+      if (left < nav.scrollLeft || left + active.offsetWidth > nav.scrollLeft + nav.clientWidth) {
+        nav.scrollLeft = Math.max(0, left - 16);
+      }
+    } else if (nav.scrollHeight > nav.clientHeight + 1) {
+      const top = active.offsetTop - nav.offsetTop;
+      if (top < nav.scrollTop || top + active.offsetHeight > nav.scrollTop + nav.clientHeight) {
+        nav.scrollTop = Math.max(0, top - 16);
+      }
+    }
   }
 
   // ha-menu-button needs hass/narrow as properties, not attributes.

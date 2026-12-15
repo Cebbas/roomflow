@@ -47,6 +47,7 @@ NUMERIC_OPERATORS = (OPERATOR_ABOVE, OPERATOR_BELOW, OPERATOR_RISE)
 
 DEFAULT_BASELINE_MINUTES = 30
 DEFAULT_RISE_MAX_MINUTES = 120
+SEED_LOOKBACK_MINUTES = 120
 
 
 def is_numeric_condition(condition: dict) -> bool:
@@ -127,15 +128,42 @@ class NumericConditionTracker:
         if len(samples) > 2000:
             del samples[: len(samples) - 2000]
 
-    def seed(self, entity_id: str, history: list[tuple[float, float]], window_minutes: int) -> None:
+    def seed(
+        self,
+        entity_id: str,
+        history: list[tuple[float, float]],
+        window_minutes: int,
+        rise: float | None = None,
+    ) -> None:
         """Pre-fill an entity's samples from the recorder at startup, so the
-        average is meaningful right away instead of after half an hour."""
+        average is meaningful right away instead of after half an hour.
+
+        With `rise` set, history readings more than half the rise above the
+        lowest one (where a rise would have been released) are taken as an
+        ongoing rise rather than the normal level. Without this a restart
+        during or just after a shower made the shower itself the "average",
+        and the rise couldn't trigger until it had dried out. The calm
+        readings' average is also kept as the fallback baseline for when
+        the whole window turns out to be one rise."""
         self._window_seconds[entity_id] = max(self._window_seconds.get(entity_id, 0), window_minutes * 60)
         if len(self._samples.get(entity_id) or []) > 1:
             return  # already running (a config save re-seeds) - keep its own samples
         existing = self._samples.get(entity_id) or []
         merged = sorted({(t, v) for t, v in history} | {(t, v) for t, v, _ in existing})
-        self._samples[entity_id] = [(t, v, True) for t, v in merged]
+        if not merged:
+            return
+        limit = min(v for _, v in merged) + rise / 2 if rise else None
+        samples = [(t, v, limit is None or v < limit) for t, v in merged]
+        now = dt_util.utcnow().timestamp()
+        total = weight = 0.0
+        for index, (timestamp, value, calm) in enumerate(samples):
+            seg_end = samples[index + 1][0] if index + 1 < len(samples) else now
+            if calm and seg_end > timestamp:
+                total += value * (seg_end - timestamp)
+                weight += seg_end - timestamp
+        if weight > 0:
+            self._last_baseline[(entity_id, window_minutes)] = total / weight
+        self._samples[entity_id] = samples
         self._prune(entity_id)
 
     def reset(self, entity_id: str) -> None:
@@ -274,19 +302,25 @@ async def async_seed_from_recorder(hass: HomeAssistant, tracker: NumericConditio
     """Loads the last baseline window of each rise condition's sensor from
     the recorder, if it's running. Best effort: without history the
     average simply builds up from the first reading."""
-    wanted: dict[str, int] = {}
+    wanted: dict[str, tuple[int, float | None]] = {}
     for condition in conditions:
         if condition.get("operator") == OPERATOR_RISE and condition.get("entity_id"):
             entity_id = condition["entity_id"]
-            wanted[entity_id] = max(wanted.get(entity_id, 0), _baseline_minutes(condition))
+            minutes, rise = wanted.get(entity_id, (0, None))
+            value = _float(condition.get("value"))
+            if value is not None and value > 0:
+                rise = value if rise is None else min(rise, value)
+            wanted[entity_id] = (max(minutes, _baseline_minutes(condition)), rise)
     if not wanted or "recorder" not in hass.config.components:
         return
     try:
         from homeassistant.components.recorder import get_instance, history
     except ImportError:
         return
-    for entity_id, minutes in wanted.items():
-        start = dt_util.utcnow() - timedelta(minutes=minutes)
+    for entity_id, (minutes, rise) in wanted.items():
+        # Look further back than the average itself, so a restart in the
+        # middle of a long shower still finds the normal level before it.
+        start = dt_util.utcnow() - timedelta(minutes=max(minutes, SEED_LOOKBACK_MINUTES))
         try:
             result = await get_instance(hass).async_add_executor_job(
                 partial(
@@ -306,4 +340,4 @@ async def async_seed_from_recorder(hass: HomeAssistant, tracker: NumericConditio
             if value is not None:
                 points.append((max(state.last_changed.timestamp(), start.timestamp()), value))
         if points:
-            tracker.seed(entity_id, points, minutes)
+            tracker.seed(entity_id, points, minutes, rise)

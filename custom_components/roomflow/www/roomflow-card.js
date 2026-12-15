@@ -621,10 +621,19 @@ const STRINGS = {
     house_conditions_box_help: "Applies to every room in the house when active.",
     seasons_header: "Seasons",
     seasons_help:
-      "Seasons such as Winter or Christmas, switched on and off by hand. Each one gets its own RoomFlow switch. Pick per device whether it's only active during a season, or hidden during it.",
+      "Seasons such as Winter or Christmas. Each one gets its own RoomFlow switch - turn it on by hand, or let a date range or a calendar do it. Per device, pick whether it's only active during a season or hidden during it, and give it its own brightness/colour per period during the season.",
     season_name_placeholder: "e.g. Christmas",
     new_season_name: "New season",
     season_toggle_title: "Turn this season on/off",
+    season_variant_toggle: "Own setting during {name}",
+    season_auto_label: "Automatically",
+    season_auto_from: "from",
+    season_auto_to: "to",
+    season_auto_title: "The season switches itself on on the first day and off after the last day (every year; may wrap the new year, e.g. 1 Dec - 6 Jan). You can still switch it by hand in between.",
+    season_calendar_placeholder: "or calendar.…",
+    season_calendar_title: "The season is on while this calendar has an event going on (e.g. a holiday calendar)",
+    season_calendar_match_placeholder: "event contains…",
+    season_calendar_match_title: "Only events whose title contains this text (empty = any event)",
     device_seasons_header: "Seasons",
     device_seasons_help: "Outside its season (or while hidden) the device is kept off.",
     season_mode_none: "Not affected",
@@ -710,6 +719,24 @@ const STRINGS = {
     auto_off_time_weekend_title: "A different auto-off time for weekends (blank = same as weekdays, every day)",
     off_when_away_label: "Off when away",
     restore_buttons_label: "Restore after",
+    cond_op_equals: "is",
+    cond_op_above: "above",
+    cond_op_below: "below",
+    cond_op_rise: "rises by",
+    cond_op_title: "\"is\" matches a state exactly (e.g. on). \"above\"/\"below\" compare a sensor's number with a fixed level. \"rises by\" compares it with its own recent average - better for e.g. bathroom humidity, whose normal level drifts between summer and winter.",
+    cond_value_placeholder: "level",
+    cond_rise_placeholder: "+ points",
+    cond_baseline_label: "over the average of",
+    cond_baseline_minutes_title: "Minutes the average is taken over",
+    cond_minutes: "min",
+    cond_hysteresis_title: "Hysteresis: how far back it must go before the condition ends, so it doesn't flicker on and off at the limit. Empty = 0 for above/below, half the rise for \"rises by\".",
+    cond_hysteresis_placeholder: "hyst.",
+    cond_max_minutes_title: "A rise that lasts longer than this is released and the average restarted (default 120 min)",
+    cond_live_now: "now {value}",
+    cond_live_avg: "avg {value}",
+    cond_live_on_at: "on at {value}",
+    cond_live_off_below: "off below {value}",
+    cond_live_off_above: "off above {value}",
     restore_buttons_title: "When this condition ends, put button-controlled devices it turned on or changed back the way they were before it started",
     off_when_away_title: "Turn this condition off automatically when the house becomes empty (home -> away)",
 
@@ -912,10 +939,19 @@ const STRINGS = {
     house_conditions_box_help: "Gäller alla rum i huset när det är aktivt.",
     seasons_header: "Säsonger",
     seasons_help:
-      "Säsonger som Vinter eller Jul, som slås på och av manuellt. Varje säsong får en egen RoomFlow-switch. Välj per enhet om den bara är aktiv under en säsong, eller bortplockad under den.",
+      "Säsonger som Vinter eller Jul. Varje säsong får en egen RoomFlow-switch - slå på den för hand, eller låt ett datumintervall eller en kalender göra det. Välj per enhet om den bara är aktiv under en säsong eller bortplockad under den, och ge den egen ljusstyrka/färg per period under säsongen.",
     season_name_placeholder: "t.ex. Jul",
     new_season_name: "Ny säsong",
     season_toggle_title: "Slå på/av säsongen",
+    season_variant_toggle: "Egen inställning under {name}",
+    season_auto_label: "Automatiskt",
+    season_auto_from: "från",
+    season_auto_to: "till",
+    season_auto_title: "Säsongen slår på sig själv första dagen och av efter sista dagen (varje år; får gå över nyår, t.ex. 1 dec - 6 jan). Du kan fortfarande slå av och på den för hand däremellan.",
+    season_calendar_placeholder: "eller calendar.…",
+    season_calendar_title: "Säsongen är på medan den här kalendern har en pågående händelse (t.ex. en helgdagskalender)",
+    season_calendar_match_placeholder: "händelsen innehåller…",
+    season_calendar_match_title: "Bara händelser vars titel innehåller den här texten (tomt = alla händelser)",
     device_seasons_header: "Säsonger",
     device_seasons_help: "Utanför sin säsong (eller när den är bortplockad) hålls enheten avstängd.",
     season_mode_none: "Påverkas inte",
@@ -1001,6 +1037,24 @@ const STRINGS = {
     auto_off_time_weekend_title: "Egen avstängningstid för helger (tomt = samma som vardagar, varje dag)",
     off_when_away_label: "Av vid borta",
     restore_buttons_label: "Återställ efteråt",
+    cond_op_equals: "är",
+    cond_op_above: "över",
+    cond_op_below: "under",
+    cond_op_rise: "stiger med",
+    cond_op_title: "\"är\" matchar ett tillstånd exakt (t.ex. on). \"över\"/\"under\" jämför en sensors värde med en fast nivå. \"stiger med\" jämför med sensorns eget snitt den senaste tiden - bättre för t.ex. luftfuktighet i badrummet, där normalnivån skiljer sig mellan sommar och vinter.",
+    cond_value_placeholder: "nivå",
+    cond_rise_placeholder: "+ enheter",
+    cond_baseline_label: "över snittet för",
+    cond_baseline_minutes_title: "Antal minuter snittet räknas över",
+    cond_minutes: "min",
+    cond_hysteresis_title: "Hysteres: hur långt tillbaka värdet måste gå innan villkoret slutar, så att det inte slår av och på vid gränsen. Tomt = 0 för över/under, halva ökningen för \"stiger med\".",
+    cond_hysteresis_placeholder: "hyst.",
+    cond_max_minutes_title: "En ökning som varar längre än så här släpps och snittet börjar om (standard 120 min)",
+    cond_live_now: "nu {value}",
+    cond_live_avg: "snitt {value}",
+    cond_live_on_at: "på vid {value}",
+    cond_live_off_below: "av under {value}",
+    cond_live_off_above: "av över {value}",
     restore_buttons_title: "När villkoret slutar ställs knappstyrda enheter som det tände eller ändrade tillbaka som de var innan det började",
     off_when_away_title: "Stäng av det här villkoret automatiskt när huset blir tomt (hemma -> borta)",
 
@@ -2367,6 +2421,7 @@ const VARIANT_ICONS = {
   weekend: "mdi:calendar-weekend-outline",
   away: "mdi:home-export-outline",
   condition: "mdi:tune-variant",
+  season: "mdi:calendar-star",
 };
 
 const CONDITION_TYPE_ICONS = {
@@ -2522,6 +2577,7 @@ const RF_STYLES = `
   .rf-variant-weekend { border-left-color: #8e6fce; }
   .rf-variant-away { border-left-color: #ff8a50; }
   .rf-variant-condition { border-left-color: #26a69a; }
+  .rf-variant-season { border-left-color: #ab47bc; }
   .rf-variant-title { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.92em; }
   .rf-variant-title ha-icon { --mdc-icon-size: 17px; }
 
@@ -3423,6 +3479,9 @@ class RoomFlowCard extends HTMLElement {
     this._config_data.rooms.forEach((room) =>
       (room.devices || []).forEach((device) => {
         if (device.seasons) delete device.seasons[seasonId];
+        Object.values(device.behaviors || {}).forEach((byVariant) => {
+          if (byVariant) delete byVariant[`season:${seasonId}`];
+        });
       })
     );
     this._scheduleSave();
@@ -3728,7 +3787,8 @@ class RoomFlowCard extends HTMLElement {
   async _loadDashboard() {
     if (!this._hass) return;
     this._dashboard = await this._hass.callWS({ type: "roomflow/get_dashboard" });
-    this._render();
+    if (this._activeRoomId === "__overview__" || this._activeRoomId === "__buttons__") this._render();
+    else this._patchConditionLive();
   }
 
   _logSourceLabel(source) {
@@ -3937,6 +3997,7 @@ class RoomFlowCard extends HTMLElement {
     this._motionTimerTicks = (this._motionTimerTicks || 0) + 1;
     const isOverview = this._activeRoomId === "__overview__";
     if (isOverview && (anyExpired || this._motionTimerTicks % 20 === 0)) this._loadDashboard();
+    else if (!isOverview && this._motionTimerTicks % 20 === 0 && this.querySelector("[data-cond-live]")) this._loadDashboard();
   }
 
   // One room's status row (icon/name, resolved status text, live device/
@@ -4227,7 +4288,9 @@ class RoomFlowCard extends HTMLElement {
     if (roomTab) {
       this._activeRoomId = roomTab.getAttribute("data-room-tab");
       this._render();
-      if (this._activeRoomId === "__overview__" || this._activeRoomId === "__buttons__") this._loadDashboard();
+      if (this._activeRoomId === "__overview__" || this._activeRoomId === "__buttons__" || this.querySelector("[data-cond-live]")) {
+        this._loadDashboard();
+      }
       return;
     }
 
@@ -4777,6 +4840,32 @@ class RoomFlowCard extends HTMLElement {
   }
 
   _onChange(e) {
+    const condNum = e.target.closest("[data-cond-num]");
+    if (condNum) {
+      const attr = condNum.getAttribute("data-cond-num");
+      const field = attr.slice(attr.lastIndexOf("|") + 1);
+      const condition = this._conditionByPath(attr.slice(0, attr.lastIndexOf("|")));
+      if (!condition) return;
+      if (field === "operator") {
+        if (condNum.value === "equals") delete condition.operator;
+        else condition.operator = condNum.value;
+        if (condition.operator) {
+          // A sensor comparison has no switch of its own to manage.
+          if (condition.managed) condition.entity_id = "";
+          condition.managed = false;
+          condition.off_when_away = false;
+        }
+        this._scheduleSave();
+        this._render();
+        return;
+      }
+      const val = parseFloat(condNum.value);
+      if (Number.isNaN(val)) delete condition[field];
+      else condition[field] = val;
+      this._scheduleSave();
+      return;
+    }
+
     const newDeviceSelect = e.target.closest("[data-new-device]");
     if (newDeviceSelect) {
       const roomId = newDeviceSelect.getAttribute("data-new-device");
@@ -4965,6 +5054,38 @@ class RoomFlowCard extends HTMLElement {
       if (season && this._hass) {
         this._hass.callService("switch", seasonToggle.checked ? "turn_on" : "turn_off", { entity_id: season.entity_id });
       }
+      return;
+    }
+
+    const seasonAuto = e.target.closest("[data-season-auto]");
+    if (seasonAuto) {
+      const [seasonId, field, part] = seasonAuto.getAttribute("data-season-auto").split("|");
+      const season = (this._config_data.seasons || []).find((x) => x.id === seasonId);
+      if (!season) return;
+      const [mm, dd] = (season[field] || "").split("-");
+      let month = mm ? parseInt(mm, 10) : null;
+      let day = dd ? parseInt(dd, 10) : null;
+      const v = parseInt(seasonAuto.value, 10);
+      if (part === "month") month = Number.isNaN(v) ? null : v;
+      else day = Number.isNaN(v) ? null : Math.min(Math.max(v, 1), 31);
+      // Stored only once both halves are set; a half-filled date is kept
+      // as just the part given so the other select can complete it.
+      const pad = (n) => String(n).padStart(2, "0");
+      const value = month || day ? `${month ? pad(month) : ""}-${day ? pad(day) : ""}` : null;
+      this._updateSeason(seasonId, field, value);
+      return;
+    }
+
+    const seasonCalendar = e.target.closest("[data-season-calendar]");
+    if (seasonCalendar) {
+      this._updateSeason(seasonCalendar.getAttribute("data-season-calendar"), "calendar_entity", seasonCalendar.value.trim() || null);
+      this._render();
+      return;
+    }
+
+    const seasonCalendarMatch = e.target.closest("[data-season-calendar-match]");
+    if (seasonCalendarMatch) {
+      this._updateSeason(seasonCalendarMatch.getAttribute("data-season-calendar-match"), "calendar_match", seasonCalendarMatch.value.trim() || null);
       return;
     }
 
@@ -6104,18 +6225,20 @@ class RoomFlowCard extends HTMLElement {
   // Shared row markup for a house/floor/room condition - only the fields
   // that vary (data-attribute key, list, move handlers) differ between
   // the three scopes, so this one renderer backs all of them.
-  _renderConditionRows(conditions, { nameAttr, entityAttr, createAttr, stateAttr, autoOffAttr, autoOffWeekendAttr, offAwayAttr, restoreAttr, moveUpAttr, moveDownAttr, removeAttr }) {
+  _renderConditionRows(conditions, { scope, scopeKey, nameAttr, entityAttr, createAttr, stateAttr, autoOffAttr, autoOffWeekendAttr, offAwayAttr, restoreAttr, moveUpAttr, moveDownAttr, removeAttr }) {
     return conditions
       .map(
-        (c, i) => `
-      <div style="display:flex;align-items:center;gap:6px;margin-top:6px">
+        (c, i) => {
+          const numeric = ["above", "below", "rise"].includes(c.operator);
+          const path = `${scope}|${scopeKey(c)}|${c.id}`;
+          return `
+      <div style="display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap">
         ${textField(`${nameAttr(c)} value="${c.name || ""}" placeholder="${this._t("name_placeholder")}" style="width:120px"`)}
         <input list="all-entities-list" ${entityAttr(c)}
-          value="${c.entity_id || ""}" placeholder="binary_sensor...." style="width:200px" />
-        <button class="rf-icon-btn" ${createAttr(c)} title="${this._t("create_helper_title")}">${icon("mdi:plus-circle-outline")}</button>
-        <span style="opacity:0.7;font-size:0.85em">${this._t("condition_is")}</span>
-        ${textField(`${stateAttr(c)} value="${c.state || ""}" placeholder="on" style="width:70px"`)}
-        ${c.managed
+          value="${c.entity_id || ""}" placeholder="${numeric ? "sensor...." : "binary_sensor...."}" style="width:200px" />
+        ${numeric ? "" : `<button class="rf-icon-btn" ${createAttr(c)} title="${this._t("create_helper_title")}">${icon("mdi:plus-circle-outline")}</button>`}
+        ${this._renderConditionOperatorFields(c, path, stateAttr)}
+        ${c.managed && !numeric
           ? `<input type="time" ${autoOffAttr(c)} value="${(c.auto_off_time || "").slice(0, 5)}" title="${this._t("auto_off_time_title")}" style="width:110px" />
              <input type="time" ${autoOffWeekendAttr(c)} value="${(c.auto_off_time_weekend || "").slice(0, 5)}" title="${this._t("auto_off_time_weekend_title")}" style="width:110px" />`
           : ""}
@@ -6128,9 +6251,90 @@ class RoomFlowCard extends HTMLElement {
         <button class="rf-icon-btn" ${moveUpAttr(c)} ${i === 0 ? "disabled" : ""}>${icon("mdi:arrow-up")}</button>
         <button class="rf-icon-btn" ${moveDownAttr(c)} ${i === conditions.length - 1 ? "disabled" : ""}>${icon("mdi:arrow-down")}</button>
         <button class="rf-icon-btn rf-danger" ${removeAttr(c)}>${icon("mdi:close")}</button>
-      </div>`
+      </div>`;
+        }
       )
       .join("");
+  }
+
+  // "is <state>" for a plain condition, or a sensor comparison: above/
+  // below a fixed level, or a rise over the sensor's own rolling average
+  // (thresholds.py). Every numeric field goes through data-cond-num,
+  // whose path "<scope>|<scope key>|<condition id>" finds the condition
+  // in any of the three lists (_conditionByPath).
+  _renderConditionOperatorFields(c, path, stateAttr) {
+    const op = ["above", "below", "rise"].includes(c.operator) ? c.operator : "equals";
+    const select = `<select data-cond-num="${path}|operator" title="${this._t("cond_op_title")}">
+        ${["equals", "above", "below", "rise"]
+          .map((o) => `<option value="${o}" ${o === op ? "selected" : ""}>${this._t(`cond_op_${o}`)}</option>`)
+          .join("")}
+      </select>`;
+    if (op === "equals") {
+      return `${select}${textField(`${stateAttr(c)} value="${c.state || ""}" placeholder="on" style="width:70px"`)}`;
+    }
+    const num = (field, placeholder, title, width = 70) =>
+      `<input type="number" step="any" data-cond-num="${path}|${field}" value="${c[field] ?? ""}"
+        placeholder="${placeholder}" ${title ? `title="${title}"` : ""} style="width:${width}px" />`;
+    const unit = (this._hass?.states[c.entity_id]?.attributes || {}).unit_of_measurement || "";
+    let html = select;
+    if (op === "rise") {
+      html += `${num("value", this._t("cond_rise_placeholder"))}<span style="opacity:0.7;font-size:0.85em">${unit} ${this._t("cond_baseline_label")}</span>
+        ${num("baseline_minutes", "30", this._t("cond_baseline_minutes_title"), 56)}<span style="opacity:0.7;font-size:0.85em">${this._t("cond_minutes")}</span>`;
+    } else {
+      html += `${num("value", this._t("cond_value_placeholder"))}<span style="opacity:0.7;font-size:0.85em">${unit}</span>`;
+    }
+    html += num("hysteresis", this._t("cond_hysteresis_placeholder"), this._t("cond_hysteresis_title"), 60);
+    if (op === "rise") html += num("max_minutes", "120", this._t("cond_max_minutes_title"), 60);
+    return html + this._renderConditionLive(c, path, op, unit);
+  }
+
+  // Live numbers for a numeric condition: the sensor's value straight from
+  // hass, plus the average / on and off levels the backend reported in its
+  // last get_dashboard (numeric_conditions, keyed by the same path).
+  _renderConditionLive(c, path, op, unit) {
+    const st = this._hass && c.entity_id ? this._hass.states[c.entity_id] : null;
+    const info = ((this._dashboard || {}).numeric_conditions || {})[path];
+    const parts = [];
+    if (st && !Number.isNaN(parseFloat(st.state))) parts.push(this._t("cond_live_now", { value: `${st.state} ${unit}`.trim() }));
+    if (info) {
+      if (op === "rise" && info.baseline != null) parts.push(this._t("cond_live_avg", { value: info.baseline }));
+      if (info.active && info.off_level != null) {
+        parts.push(this._t(op === "below" ? "cond_live_off_above" : "cond_live_off_below", { value: info.off_level }));
+      } else if (info.on_level != null) {
+        parts.push(this._t("cond_live_on_at", { value: info.on_level }));
+      }
+    }
+    const dot = info && info.active ? "🟢" : "⚪";
+    return `<span data-cond-live="${path}" style="opacity:0.75;font-size:0.8em;white-space:nowrap">${parts.length ? `${dot} ${parts.join(" · ")}` : ""}</span>`;
+  }
+
+  // Refreshes just the live numbers next to each numeric condition, so a
+  // periodic refresh doesn't re-render (and steal focus from) a field
+  // being edited.
+  _patchConditionLive() {
+    this.querySelectorAll("[data-cond-live]").forEach((el) => {
+      const path = el.getAttribute("data-cond-live");
+      const c = this._conditionByPath(path);
+      if (!c) return;
+      const unit = (this._hass?.states[c.entity_id]?.attributes || {}).unit_of_measurement || "";
+      const tmp = document.createElement("div");
+      tmp.innerHTML = this._renderConditionLive(c, path, c.operator, unit);
+      el.innerHTML = tmp.firstElementChild ? tmp.firstElementChild.innerHTML : "";
+    });
+  }
+
+  _conditionByPath(path) {
+    const [scope, scopeKey, conditionId] = path.split("|");
+    let pool = [];
+    if (scope === "room") {
+      const room = (this._config_data.rooms || []).find((r) => r.id === scopeKey);
+      pool = (room && room.custom_conditions) || [];
+    } else if (scope === "house") {
+      pool = this._config_data.house_conditions || [];
+    } else if (scope === "floor") {
+      pool = (this._config_data.floor_conditions || []).filter((c) => c.floor_id === scopeKey);
+    }
+    return pool.find((c) => c.id === conditionId) || null;
   }
 
   // Entity + device label ids for one entity, as reported by list_entities.
@@ -6211,6 +6415,7 @@ class RoomFlowCard extends HTMLElement {
           <button class="rf-icon-btn" data-move-season-down="${s.id}" ${i === seasons.length - 1 ? "disabled" : ""}>${icon("mdi:arrow-down")}</button>
           <button class="rf-icon-btn rf-danger" data-remove-season="${s.id}">${icon("mdi:close")}</button>
         </div>
+        ${this._renderSeasonAuto(s)}
         ${this._renderSeasonLabelInfo(s)}
       </div>`;
       })
@@ -6227,6 +6432,40 @@ class RoomFlowCard extends HTMLElement {
         </div>
       </div>
     `;
+  }
+
+  // When a season switches itself: a yearly date range ("MM-DD" auto_start
+  // / auto_end, inclusive, may wrap the new year) and/or a calendar entity
+  // (optionally only events whose title contains calendar_match). See
+  // switch.py's _season_auto_active.
+  _renderSeasonAuto(s) {
+    const locale = this._lang || undefined;
+    const monthName = (m) => new Date(2024, m - 1, 1).toLocaleString(locale, { month: "short" });
+    const datePicker = (field, value) => {
+      const [mm, dd] = (value || "").split("-");
+      return `
+        <input type="number" min="1" max="31" data-season-auto="${s.id}|${field}|day" value="${dd ? parseInt(dd, 10) : ""}" placeholder="-" style="width:52px" />
+        <select data-season-auto="${s.id}|${field}|month">
+          <option value="">-</option>
+          ${Array.from({ length: 12 }, (_, i) => i + 1)
+            .map((m) => `<option value="${m}" ${mm && parseInt(mm, 10) === m ? "selected" : ""}>${monthName(m)}</option>`)
+            .join("")}
+        </select>`;
+    };
+    return `
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 0 46px;font-size:0.9em" title="${this._t("season_auto_title")}">
+        ${icon("mdi:calendar-sync-outline")}
+        <span style="opacity:0.8">${this._t("season_auto_label")} ${this._t("season_auto_from")}</span>
+        ${datePicker("auto_start", s.auto_start)}
+        <span style="opacity:0.8">${this._t("season_auto_to")}</span>
+        ${datePicker("auto_end", s.auto_end)}
+        <input list="all-entities-list" data-season-calendar="${s.id}" value="${s.calendar_entity || ""}"
+          placeholder="${this._t("season_calendar_placeholder")}" title="${this._t("season_calendar_title")}" style="width:170px" />
+        ${s.calendar_entity
+          ? `<input data-season-calendar-match="${s.id}" value="${s.calendar_match || ""}"
+              placeholder="${this._t("season_calendar_match_placeholder")}" title="${this._t("season_calendar_match_title")}" style="width:150px" />`
+          : ""}
+      </div>`;
   }
 
   // Per-device season rules - only rendered once at least one season exists.
@@ -6274,6 +6513,8 @@ class RoomFlowCard extends HTMLElement {
   _renderHouseConditionsBox() {
     const conditions = this._config_data.house_conditions || [];
     const rows = this._renderConditionRows(conditions, {
+      scope: "house",
+      scopeKey: () => "",
       nameAttr: (c) => `data-house-condition-name="${c.id}"`,
       entityAttr: (c) => `data-house-condition-entity="${c.id}"`,
       createAttr: (c) => `data-create-house-condition-input="${c.id}"`,
@@ -6302,6 +6543,8 @@ class RoomFlowCard extends HTMLElement {
   _renderFloorConditionsBox(floor) {
     const conditions = (this._config_data.floor_conditions || []).filter((c) => c.floor_id === floor.floor_id);
     const rows = this._renderConditionRows(conditions, {
+      scope: "floor",
+      scopeKey: (c) => c.floor_id,
       nameAttr: (c) => `data-floor-condition-name="${c.id}"`,
       entityAttr: (c) => `data-floor-condition-entity="${c.id}"`,
       createAttr: (c) => `data-create-floor-condition-input="${c.id}"`,
@@ -6395,35 +6638,22 @@ class RoomFlowCard extends HTMLElement {
 
   _renderCustomConditionsBox(room) {
     const conditions = room.custom_conditions || [];
-
-    const rows = conditions
-      .map(
-        (c, i) => `
-      <div style="display:flex;align-items:center;gap:6px;margin-top:6px">
-        ${textField(`data-condition-name="${room.id}|${c.id}" value="${c.name || ""}" placeholder="${this._t("name_placeholder")}" style="width:120px"`)}
-        <input list="all-entities-list" data-condition-entity="${room.id}|${c.id}"
-          value="${c.entity_id || ""}" placeholder="binary_sensor...." style="width:200px" />
-        <button class="rf-icon-btn" data-create-condition-input="${room.id}|${c.id}" title="${this._t("create_helper_title")}">${icon("mdi:plus-circle-outline")}</button>
-        <span style="opacity:0.7;font-size:0.85em">${this._t("condition_is")}</span>
-        ${textField(`data-condition-state="${room.id}|${c.id}" value="${c.state || ""}" placeholder="on" style="width:70px"`)}
-        ${c.managed
-          ? `<input type="time" data-condition-autooff="${room.id}|${c.id}" value="${(c.auto_off_time || "").slice(0, 5)}" title="${this._t("auto_off_time_title")}" style="width:110px" />
-             <input type="time" data-condition-autooff-weekend="${room.id}|${c.id}" value="${(c.auto_off_time_weekend || "").slice(0, 5)}" title="${this._t("auto_off_time_weekend_title")}" style="width:110px" />`
-          : ""}
-        <label title="${this._t("off_when_away_title")}" style="display:flex;align-items:center;gap:4px;font-size:0.85em;white-space:nowrap;cursor:pointer">
-          ${switchEl(`data-condition-offaway="${room.id}|${c.id}" ${c.off_when_away ? "checked" : ""}`)}${this._t("off_when_away_label")}
-        </label>
-        <label title="${this._t("restore_buttons_title")}" style="display:flex;align-items:center;gap:4px;font-size:0.85em;white-space:nowrap;cursor:pointer">
-          ${switchEl(`data-condition-restore="${room.id}|${c.id}" ${c.restore_button_devices ? "checked" : ""}`)}${this._t("restore_buttons_label")}
-        </label>
-        <button class="rf-icon-btn" data-move-custom-condition-up="${room.id}|${c.id}" ${i === 0 ? "disabled" : ""}>${icon("mdi:arrow-up")}</button>
-        <button class="rf-icon-btn" data-move-custom-condition-down="${room.id}|${c.id}" ${
-          i === conditions.length - 1 ? "disabled" : ""
-        }>${icon("mdi:arrow-down")}</button>
-        <button class="rf-icon-btn rf-danger" data-remove-custom-condition="${room.id}|${c.id}">${icon("mdi:close")}</button>
-      </div>`
-      )
-      .join("");
+    const key = (c) => `${room.id}|${c.id}`;
+    const rows = this._renderConditionRows(conditions, {
+      scope: "room",
+      scopeKey: () => room.id,
+      nameAttr: (c) => `data-condition-name="${key(c)}"`,
+      entityAttr: (c) => `data-condition-entity="${key(c)}"`,
+      createAttr: (c) => `data-create-condition-input="${key(c)}"`,
+      stateAttr: (c) => `data-condition-state="${key(c)}"`,
+      autoOffAttr: (c) => `data-condition-autooff="${key(c)}"`,
+      autoOffWeekendAttr: (c) => `data-condition-autooff-weekend="${key(c)}"`,
+      offAwayAttr: (c) => `data-condition-offaway="${key(c)}"`,
+      restoreAttr: (c) => `data-condition-restore="${key(c)}"`,
+      moveUpAttr: (c) => `data-move-custom-condition-up="${key(c)}"`,
+      moveDownAttr: (c) => `data-move-custom-condition-down="${key(c)}"`,
+      removeAttr: (c) => `data-remove-custom-condition="${key(c)}"`,
+    });
 
     return `
       <div class="rf-card">
@@ -6506,7 +6736,9 @@ class RoomFlowCard extends HTMLElement {
     // to enabled rather than disabled).
     const enabled = variant.enabled !== false;
     const disabled = hasToggle && !enabled;
-    const variantClass = ["default", "weekend", "away"].includes(variantKey) ? variantKey : "condition";
+    const variantClass = ["default", "weekend", "away"].includes(variantKey)
+      ? variantKey
+      : variantKey.startsWith("season:") ? "season" : "condition";
     const variantIcon = icon(VARIANT_ICONS[variantClass]);
 
     const toggleHtml = hasToggle
@@ -6748,6 +6980,21 @@ class RoomFlowCard extends HTMLElement {
       if (this._hasHome()) {
         controlsHtml += this._renderVariantControls(deviceKey, device, activePeriod, "away", this._t("variant_away"), true);
       }
+      // A season's own target for this period (e.g. warmer and dimmer
+      // during Jul), used instead of the normal one while the season is
+      // on - see _pick_behavior's season tier. Not offered for a season
+      // the device is switched off during anyway.
+      (this._config_data.seasons || []).forEach((season) => {
+        if ((device.seasons || {})[season.id] === "hide") return;
+        const key = `season:${season.id}`;
+        if (!device.behaviors[activePeriod][key]) {
+          device.behaviors[activePeriod][key] = emptyVariant(device.behaviors[activePeriod].default, true);
+        }
+        controlsHtml += this._renderVariantControls(
+          deviceKey, device, activePeriod, key, season.name || season.id, true,
+          this._t("season_variant_toggle", { name: season.name || season.id })
+        );
+      });
       this._conditionsForRoom(room).forEach((cond) => {
         // Lazily initialize this condition's variant so conditions added
         // mid-session don't need a reload to become editable per device.

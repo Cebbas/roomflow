@@ -13,6 +13,7 @@ from homeassistant.helpers import (
 )
 
 from . import (
+    _numeric_tracker,
     _active_floor_conditions,
     _active_house_conditions,
     _active_room_conditions,
@@ -271,9 +272,23 @@ async def ws_get_dashboard(hass: HomeAssistant, connection, msg):
             }
         )
 
+    # Live numbers for every above/below/rise condition, keyed like the
+    # card's condition rows ("<scope>|<scope key>|<condition id>").
+    tracker = _numeric_tracker(hass)
+    numeric_conditions = {}
+    scoped = [("house", "", c) for c in cfg.get("house_conditions", [])]
+    scoped += [("floor", c.get("floor_id") or "", c) for c in cfg.get("floor_conditions", [])]
+    for room in cfg.get("rooms", []):
+        scoped += [("room", room["id"], c) for c in room.get("custom_conditions", [])]
+    for scope, scope_key, condition in scoped:
+        info = tracker.describe(condition)
+        if info is not None:
+            numeric_conditions[f"{scope}|{scope_key}|{condition.get('id')}"] = info
+
     connection.send_result(
         msg["id"],
         {
+            "numeric_conditions": numeric_conditions,
             "schedules": schedules,
             "device_log": list(reversed(domain_data.get("device_log", []))),
             "period_log": list(reversed(domain_data.get("period_log", []))),

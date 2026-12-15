@@ -155,7 +155,7 @@ light should transition differently than the rest.
 
 ### How a device picks its behavior
 
-For every period, a device can have up to four behavior variants — each with
+For every period, a device can have several behavior variants — each with
 its own on/off, brightness, and color temperature — checked in this order,
 top wins:
 
@@ -165,8 +165,11 @@ top wins:
    period specifically.
 3. The **device-wide away default** (see next paragraph) — used only when
    this period doesn't have its own Away override turned on.
-4. This **period's own "Weekend" override**, if you've turned it on.
-5. The plain **Default** behavior for this period.
+4. An active **season's own setting** for this period (see
+   [Seasons](#seasons)), if you've turned it on - top season in the list
+   first.
+5. This **period's own "Weekend" override**, if you've turned it on.
+6. The plain **Default** behavior for this period.
 
 The **device-wide away default** sits next to a device's period tabs (not
 inside any one of them) and defines one on/off/brightness/color value that
@@ -297,6 +300,46 @@ Turn on **Restore after** on a condition (say, Cleaning) to have
 **button-controlled** devices it turned on or changed put back the way
 they were when it ends - off if they were off before. Without it, they're
 left as the condition set them.
+
+#### Sensor thresholds
+
+Instead of **is** (an exact state, like `on`), a condition can compare a
+sensor's number:
+
+- **above / below** a fixed level - e.g. illuminance below 500 lx.
+- **rises by** a number of units over the sensor's own average for the last
+  *N* minutes (default 30) - e.g. bathroom humidity rising 10 points after
+  a shower. Better than a fixed level when the normal level drifts: indoor
+  humidity sits far lower in winter than in summer, so a fixed "above 70 %"
+  either never fires in winter or fires all summer. While the condition is
+  on, the average is frozen (the shower itself doesn't count as "normal"),
+  and a rise that lasts longer than the max time (default 120 min) is
+  released and the average restarted.
+
+Each has an optional **hysteresis** - how far back the value must go before
+the condition ends, so it doesn't flicker at the limit (default 0 for
+above/below, half the rise for "rises by"). The row shows the live value,
+average and on/off levels, so you can tune it against what the sensor
+really does. No template or statistics helper is needed.
+
+### Seasons
+
+Seasons (e.g. Winter, Christmas) live on the **House & floors** tab. Each one
+gets its own switch (`switch.roomflow_season_<id>`), and per device you
+choose whether it's **only on during** the season or **off during** it (or
+let an HA label decide). Per period, a device can also get its **own
+setting during a season** - e.g. the kitchen lamp warmer and dimmer at
+Christmas.
+
+A season can switch itself:
+
+- a yearly **date range** (e.g. 1 Dec - 6 Jan; may wrap the new year), and/or
+- a **calendar** entity - on while it has an event going on, optionally
+  only events whose title contains some text (e.g. a holiday calendar and
+  "Christmas").
+
+It follows them when they change (at the start and end), so you can still
+switch the season by hand in between.
 
 ### Weekday/weekend and home/away
 

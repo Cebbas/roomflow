@@ -23,11 +23,48 @@ from homeassistant.helpers.device_registry import DeviceEntryType
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.event import async_track_time_change
+from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change
 from homeassistant.helpers.restore_state import RestoreEntity
+from homeassistant.util import dt as dt_util
 
 from . import _parse_hms
 from .const import DOMAIN, SIGNAL_RECOMPUTE
+
+
+def _parse_month_day(raw: str | None) -> tuple[int, int] | None:
+    """ "MM-DD" -> (month, day), or None if missing/half-filled/invalid."""
+    try:
+        month, day = (int(part) for part in (raw or "").split("-"))
+    except ValueError:
+        return None
+    if not (1 <= month <= 12 and 1 <= day <= 31):
+        return None
+    return month, day
+
+
+def _season_auto_active(hass: HomeAssistant, season: dict, today) -> bool | None:
+    """Whether a season's own automation wants it on today: inside its
+    yearly date range (auto_start..auto_end, inclusive, wrapping the new
+    year when the start is later than the end), or while its calendar
+    has an event going on (only events whose title contains
+    calendar_match, if set). None when neither is configured - the season
+    is then only ever switched by hand."""
+    start = _parse_month_day(season.get("auto_start"))
+    end = _parse_month_day(season.get("auto_end"))
+    calendar = season.get("calendar_entity")
+    if not (start and end) and not calendar:
+        return None
+    active = False
+    if start and end:
+        current = (today.month, today.day)
+        active = start <= current <= end if start <= end else (current >= start or current <= end)
+    if not active and calendar:
+        state = hass.states.get(calendar)
+        if state is not None and state.state == "on":
+            match = (season.get("calendar_match") or "").strip().lower()
+            title = str(state.attributes.get("message") or "").lower()
+            active = not match or match in title
+    return active
 
 
 def _iter_managed_conditions(cfg: dict):
@@ -142,6 +179,12 @@ class RoomFlowConditionSwitch(SwitchEntity, RestoreEntity):
         self._attr_is_on = False
         self._auto_off_key: tuple[str | None, str | None] = (None, None)
         self._auto_off_unsubs: list = []
+        # Seasons only: what the date range/calendar last asked for. The
+        # switch follows it only when it changes, so switching a season by
+        # hand in between sticks until the next start/end.
+        self._season_auto_last: bool | None = None
+        self._season_calendar: str | None = None
+        self._season_calendar_unsub = None
         self._refresh_device_info()
 
     def _condition(self) -> dict | None:
@@ -224,12 +267,68 @@ class RoomFlowConditionSwitch(SwitchEntity, RestoreEntity):
         last_state = await self.async_get_last_state()
         if last_state is not None:
             self._attr_is_on = last_state.state == "on"
+            if self._scope == "season":
+                self._season_auto_last = last_state.attributes.get("auto_active")
         self._update_name()
         self._setup_auto_off()
         self.async_on_remove(
             async_dispatcher_connect(self.hass, SIGNAL_RECOMPUTE, self._handle_signal)
         )
         self.async_on_remove(self._cancel_auto_off)
+        if self._scope == "season":
+            self.async_on_remove(
+                async_track_time_change(self.hass, self._handle_season_tick, hour=0, minute=0, second=5)
+            )
+            self.async_on_remove(self._cancel_season_calendar)
+            self._setup_season_calendar()
+            self._sync_season_auto()
+
+    # ---------- seasons: date range / calendar ----------
+
+    @callback
+    def _cancel_season_calendar(self) -> None:
+        if self._season_calendar_unsub:
+            self._season_calendar_unsub()
+            self._season_calendar_unsub = None
+
+    @callback
+    def _setup_season_calendar(self) -> None:
+        condition = self._condition()
+        calendar = condition.get("calendar_entity") if condition else None
+        if calendar == self._season_calendar:
+            return
+        self._cancel_season_calendar()
+        self._season_calendar = calendar
+        if calendar:
+            self._season_calendar_unsub = async_track_state_change_event(
+                self.hass, [calendar], self._handle_season_tick
+            )
+
+    @callback
+    def _handle_season_tick(self, *_args) -> None:
+        if self._sync_season_auto():
+            self.async_write_ha_state()
+
+    @callback
+    def _sync_season_auto(self) -> bool:
+        """Follows the season's date range/calendar on a change of what it
+        asks for. Returns True if anything about the entity changed."""
+        condition = self._condition()
+        if condition is None:
+            return False
+        wanted = _season_auto_active(self.hass, condition, dt_util.now().date())
+        if wanted == self._season_auto_last:
+            return False
+        self._season_auto_last = wanted
+        if wanted is not None:
+            self._attr_is_on = wanted
+        return True
+
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        if self._scope != "season" or self._season_auto_last is None:
+            return None
+        return {"auto_active": self._season_auto_last}
 
     @callback
     def _cancel_auto_off(self) -> None:
@@ -244,6 +343,9 @@ class RoomFlowConditionSwitch(SwitchEntity, RestoreEntity):
         # binary_sensor.py/sensor.py use for their own display fields.
         self._update_name()
         self._setup_auto_off()
+        if self._scope == "season":
+            self._setup_season_calendar()
+            self._sync_season_auto()
         self.async_write_ha_state()
 
     async def async_turn_on(self, **kwargs) -> None:

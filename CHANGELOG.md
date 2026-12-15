@@ -2,6 +2,40 @@
 
 ## Unreleased
 
+## 0.0.72 - 2026-12-15
+
+- **Sensor thresholds on house, floor and room conditions.** Next to
+  "is <state>", a condition can now be **above**/**below** a fixed level
+  (e.g. illuminance below 500) or **rise by** N units over the sensor's
+  own average for the last N minutes (default 30) - e.g. bathroom
+  humidity after a shower, where a fixed level misfires because the
+  normal level differs between summer and winter. While a rise is on its
+  average is frozen and the samples taken meanwhile are left out of it;
+  a rise lasting longer than `max_minutes` (default 120) is released and
+  the average restarted. All three have an optional hysteresis (default
+  0, half the rise for "rises by"). The average is seeded from the
+  recorder at startup. The row shows the live value, average and on/off
+  levels (`numeric_conditions` in `get_dashboard`). New `thresholds.py`;
+  fields `operator`, `value`, `hysteresis`, `baseline_minutes`,
+  `max_minutes`. A frequently reporting sensor only re-applies when the
+  condition actually flips, so it doesn't clear a forced period.
+- **Seasons can switch themselves.** A yearly date range (`auto_start` /
+  `auto_end` as "MM-DD", inclusive, may wrap the new year) and/or a
+  calendar entity (`calendar_entity`, optionally only events whose title
+  contains `calendar_match`). The season switch follows them when what
+  they ask for changes, so switching it by hand in between sticks.
+- **Per-period season settings.** A device can have its own
+  brightness/colour per period during a season (behavior key
+  `season:<id>`), checked after away and before weekend. Like the
+  default, it's skipped for button-controlled periods.
+- **"Restore after" survives a restart.** The snapshot of button devices
+  a condition took over is now saved (`roomflow.condition_held`), so a
+  restart while the condition is on - or the condition ending during
+  one - still restores them.
+- Changelog split into one section per released version.
+
+## 0.0.71 - 2026-11-18
+
 - **"Restore after" per condition: hand button devices back when it
   ends.** A button-controlled device (left alone by the schedule) that a
   condition turned on - e.g. a hall ceiling light lit by Städning -
@@ -17,6 +51,8 @@
   takbelysning left on after cleaning). In memory only - a restart in
   between drops the snapshot.
 
+## 0.0.70 - 2026-11-15
+
 - **Room conditions now work on motion-controlled devices.** A
   condition's own enabled variant on a motion device used to be ignored
   when the condition switched on (ambient re-applies skip motion devices)
@@ -27,6 +63,8 @@
   behavior if the sensor is active, otherwise a fresh countdown). Built
   for a "Mys bad" bath scene in a bathroom whose lights are motion-driven.
   No existing config had such variants, so nothing else changes.
+
+## 0.0.69 - 2026-11-15
 
 - **Time conditions can be a range: "between 22:00 and 06:00".** New
   `between` operator on the time condition (`value` = start, `end` =
@@ -51,6 +89,8 @@
   dashboard use:** to keep `type: custom:roomflow-card` on a dashboard,
   add `/roomflow_static/roomflow-card.js` as a JavaScript module resource.
 
+## 0.0.68 - 2026-11-15
+
 - **Force period from the Overview tab, or as an action.** A new "Force
   period" card holds a schedule in a chosen period (e.g. Day on a gloomy
   weekend, when the weekend afternoon's lux condition starts it at noon)
@@ -74,9 +114,13 @@
   `rooms` list), asks for confirmation, saves it with `save_config` and
   reloads the card.
 
+## 0.0.67 - 2026-10-08
+
 - **Hold-to-dim ramps slower: a full sweep takes ~6.5s instead of ~4s**
   (`HOLD_DIM_STEP` 10 -> 8, `HOLD_DIM_INTERVAL_SECONDS` 0.15 -> 0.2),
   after ~4s turned out a bit too fast to stop at the wanted level.
+
+## 0.0.66 - 2026-10-08
 
 - **Hold-to-dim actually dims Plejd lights now.** Each ramp tick
   re-read the light's brightness from its HA state, but Plejd only
@@ -89,18 +133,7 @@
   ~1.3s, slow enough to let go at the level you want, and ~7 writes/s
   instead of ~20 for the BLE mesh.
 
-- **Leaving the house now enforces the away targets on every device.**
-  Ambient re-applies skip a device whose resolved target hasn't changed
-  since RoomFlow last set it, so a person's own manual change survives.
-  That also meant a light switched on by hand while its target was
-  already "off" (e.g. under an off-resolving Mys or Natt condition, or
-  turned on after an earlier away) was skipped on the home -> away
-  transition too - seen live on 2026-10-08, when Nadine's ceiling light
-  and the living room ceiling light stayed on all morning after
-  everyone left. The transition now re-applies every room with
-  respect_manual_override=False; ticks while already away keep the old
-  behavior, and motion-controlled devices are still left to their own
-  timeout.
+## 0.0.65 - 2026-10-08
 
 - **Hold-to-dim follows the patched Plejd buttons' `long_press`.** The
   patched Plejd event entity now reports `single_press` / `long_press` /
@@ -126,10 +159,29 @@
   label edits and only while some season is linked to a label
   (`_handle_label_change`).
 
+## 0.0.64 - 2026-10-08
+
+- **Leaving the house now enforces the away targets on every device.**
+  Ambient re-applies skip a device whose resolved target hasn't changed
+  since RoomFlow last set it, so a person's own manual change survives.
+  That also meant a light switched on by hand while its target was
+  already "off" (e.g. under an off-resolving Mys or Natt condition, or
+  turned on after an earlier away) was skipped on the home -> away
+  transition too - seen live on 2026-10-08, when Nadine's ceiling light
+  and the living room ceiling light stayed on all morning after
+  everyone left. The transition now re-applies every room with
+  respect_manual_override=False; ticks while already away keep the old
+  behavior, and motion-controlled devices are still left to their own
+  timeout.
+
+## 0.0.63 - 2026-10-07
+
 - **Season label overview is now collapsible.** Under each season, both
   linked labels ("Jul" / "Ej Jul") show their name and "N found, M in a
   room"; an arrow expands the full list of labelled lamps with the room
   each one is in, or "not added to any room" - collapsed by default.
+
+## 0.0.62 - 2026-10-07
 
 - **Seasons (e.g. Vinter, Jul)** - a new house-wide `seasons` list,
   edited at the top of the card's "House & floors" tab. Each season gets
@@ -144,6 +196,7 @@
   away when its season changes instead of waiting for motion. "Off
   during" wins if both apply. See `_device_season_blocked` in
   `__init__.py`.
+
 - **Seasons can follow HA labels.** Each season can be linked to two
   Home Assistant labels: an "only during" label (`label_id`, e.g. "Jul")
   and an "off during" label (`hide_label_id`, e.g. "Ej Jul"), both
@@ -157,6 +210,9 @@
   each label picks up and lists labelled lamps not added to any room
   yet. `list_entities` now also returns each entity's labels (entity +
   device).
+
+## 0.0.61 - 2026-10-07
+
 - **A condition can now switch itself off when the house becomes empty**
   (`off_when_away` on any house/floor/room condition, an "Off when away"
   toggle on each condition row in the card). On a home -> away
@@ -169,6 +225,8 @@
   alone; the last known home state is seeded at startup so a restart
   while already away isn't mistaken for a fresh departure. Replaces the
   per-room legacy `*_stang_av_scener` automations' scene-clearing half.
+
+## 0.0.60 - 2026-09-23
 
 - **Fixed the v0.0.56 motion re-trigger fix itself being fooled by a
   stale "on" state on Plejd entities.** That fix skips re-applying
@@ -186,6 +244,8 @@
   haven't ourselves just told to turn off still gets the original
   optimization, but one we have is never mistaken for "already fine".
 
+## 0.0.59 - 2026-09-23
+
 - **A managed condition can now have a separate weekend auto-off time**
   (`auto_off_time_weekend`, a second time picker next to the first).
   Needed because "morning" and "weekend_morning" start at different
@@ -200,6 +260,8 @@
   exactly, so night-mode behavior now holds continuously until morning
   genuinely starts instead of leaving an early gap.
 
+## 0.0.58 - 2026-09-23
+
 - **A managed condition switch can now turn itself off automatically at
   a set time every day** (`auto_off_time` on the condition, a time
   picker in the card next to any managed condition's row). Replaces
@@ -211,6 +273,8 @@
   on every recompute signal so editing the time from the card takes
   effect immediately. Migrated all 9 Natt switches to `05:00:00` and
   removed the now-redundant YAML automation.
+
+## 0.0.57 - 2026-09-23
 
 - **Managed condition switches can now be renamed** (Settings ->
   Entities), and every switch created during this household's
@@ -236,6 +300,8 @@
   `packages/tid_pa_dygnet/tid_pa_dygnet_helpers.yaml`, was missed during
   that migration's cleanup sweep and still defined it.
 
+## 0.0.56 - 2026-09-22
+
 - **Fixed a fresh motion trigger always re-sending "turn on" even when the
   device was already on with nothing pending.** Found live on Toa: its
   built-in Plejd motion sensor (`binary_sensor.toa_takbelysning`) can
@@ -246,6 +312,8 @@
   the re-apply when the device is already "on" *and* has no warn-dim or
   off-countdown timer pending (a device that's mid-countdown still gets
   the full restore, which is the actual point of "motion resumed").
+
+## 0.0.55 - 2026-09-21
 
 - **Added a `switch` platform so RoomFlow can own a house/floor/room
   condition's toggle entity itself** instead of requiring a manually
@@ -265,6 +333,8 @@
   Migrated this household's 18 toggles to it and retired the old scene
   layer for them.
 
+## 0.0.54 - 2026-09-18
+
 - **Added a self-healing watchdog for Plejd's BLE mesh wedging** - found
   live: the local Bluetooth link to the gateway device can stay
   "connected" while writes to other mesh devices just hang indefinitely,
@@ -276,6 +346,8 @@
   reloads the Plejd config entry itself rather than waiting for someone
   to notice lights not responding.
 
+## 0.0.53 - 2026-09-18
+
 - **Added a per-device, per-period override for the motion "dim as a
   warning before turning off" brightness** (`warn_overrides` on
   `device.motion`, keyed by period id). Previously that brightness was
@@ -284,6 +356,8 @@
   usual daytime warning level, without affecting other devices on the
   same sensor or other periods. No UI yet - set directly via
   `roomflow/save_config` for now.
+
+## 0.0.52 - 2026-09-14
 
 - **Fixed deleting a room/floor/schedule leaving a permanently orphaned
   device behind** in Settings -> Devices (found live: 8 of them, from
@@ -297,6 +371,8 @@
   refresh functions now remove the device alongside its entity going
   forward, so this can't recur.
 
+## 0.0.51 - 2026-09-14
+
 - **Condition helpers are now created automatically, not just on
   request** - adding a new room/house/floor condition creates its
   input_boolean right away (the v0.0.50 button is still there, now
@@ -308,6 +384,8 @@
   that name rather than creating a duplicate - and the standing
   "scener_knapp" label that marks it as a scene-toggle helper.
 
+## 0.0.50 - 2026-09-14
+
 - **Added a "create a helper" button next to every condition's entity
   field** (room, house, and floor conditions alike) - previously the
   entity had to already exist (an input_boolean created ahead of time
@@ -315,6 +393,8 @@
   button calls the same public `input_boolean/create` websocket
   command Home Assistant's own "Add helper" UI uses, named "<room/
   house/floor> <condition name>", and fills the field with the result.
+
+## 0.0.49 - 2026-09-14
 
 - **Fixed lights getting permanently stuck on after motion stopped**
   (found live: a bathroom light stayed on for nearly 3 hours after the
@@ -334,6 +414,8 @@
   clears a motion_off-only device's override lock, not only when a
   timer happens to still be running.
 
+## 0.0.48 - 2026-09-14
+
 - **The Overview tab now polls for new motion dim/off countdowns**
   every ~20s while it's the visible tab, not just when one already
   showing runs out. `get_dashboard` was otherwise only ever fetched on
@@ -341,12 +423,16 @@
   a brand new timer while the tab just sat open had no way to appear
   until the viewer manually refreshed.
 
+## 0.0.47 - 2026-09-14
+
 - **Fixed multi-word period names getting mangled in the status text**
   ("Helg Dag" showing as "Helg dag") - `_resolve_status_text` ran the
   resolved period name through `.capitalize()`, which lowercases
   everything after the first letter. Harmless for a single-word name,
   wrong for the new two-word weekend period names. Removed - the name
   reaching this point is already properly cased.
+
+## 0.0.46 - 2026-09-14
 
 - **Removed the blanket "it's the weekend" status override**, now that a
   schedule can distinguish weekday/weekend with its own periods (see
@@ -381,6 +467,8 @@
   weekend, so that per-period "Helg" variant is no longer reachable
   there (harmless - just unused from now on, not removed).
 
+## 0.0.45 - 2026-09-14
+
 - **Localized the Overview tab's "Away"/"Weekend"/"Active" status
   words**, which had been hardcoded English regardless of the rest of
   the UI's language ever since the merged status card was added -
@@ -409,6 +497,8 @@
   config (not a code change - the polarity option already existed for
   exactly this).
 
+## 0.0.44 - 2026-09-13
+
 - **Added a live countdown to the Overview tab for motion-triggered
   dim/off** ("Dims in 4:32" / "Turns off in 1:15" under a room), for any
   device currently counting down after motion stopped - the two-step
@@ -420,6 +510,8 @@
   `get_dashboard`; the card ticks the displayed countdown every second
   itself from that one absolute timestamp, no repeated fetching.
 
+## 0.0.43 - 2026-09-13
+
 - **Fixed those same custom icon-pack icons still showing blank on the
   Overview tab specifically** (a room tab opened directly showed its
   icon fine). The client-side resource load added just below isn't
@@ -430,6 +522,8 @@
   finished loading, and nothing was re-rendering it afterwards. Now
   re-renders once the resource load resolves, so any icon that came out
   blank on that first pass gets picked up.
+
+## 0.0.42 - 2026-09-13
 
 - **Restored custom icon packs (e.g. "phu:...") resolving inside RoomFlow's
   own panel**, without reintroducing the race described below. The
@@ -450,6 +544,8 @@
   loaded is just a module-cache hit, and importing one for the first
   time this late is exactly what a normal dashboard page already does
   safely for its own cards.
+
+## 0.0.41 - 2026-09-13
 
 - **Fixed RoomFlow breaking the entire Home Assistant frontend** (sidebar,
   every dashboard - not just RoomFlow's own panel) on installs with many
@@ -474,11 +570,15 @@
   same conclusion: `extra_module_url` isn't safe for anything but the
   one script a panel actually needs.
 
+## 0.0.37 - 2026-09-13
+
 - **Merged the "House & floor status" card into "Current status"** -
   house status, then each floor's status immediately followed by that
   floor's own rooms, then any room with no floor assignment at the end -
   one hierarchy (house -> floor -> room) instead of two separate cards
   covering overlapping ground.
+
+## 0.0.36 - 2026-09-13
 
 - **The Overview tab now shows House/floor/room status directly**, not
   just in Developer Tools - a new "House & floor status" card (whole
@@ -488,6 +588,8 @@
   instead of just the raw period name. Backed by a shared
   `_resolve_status_text` helper so the sensors and this summary can never
   disagree.
+
+## 0.0.35 - 2026-09-13
 
 - **House-wide and per-floor conditions, plus status sensors for both.**
   Previously only a room could define its own custom conditions (e.g.
@@ -514,6 +616,8 @@
   been happening upstairs vs. downstairs. Falls back to the old flat list
   if this HA instance has no floors configured yet.
 
+## 0.0.34 - 2026-09-13
+
 - **Rooms can now be duplicated as a template.** Setting up several
   similar rooms (e.g. multiple bedrooms with the same period/device
   layout) previously meant rebuilding the whole structure - periods,
@@ -533,6 +637,8 @@
   entity actually chosen (which may not match the source device's
   capabilities).
 
+## 0.0.33 - 2026-09-13
+
 - **Fixed a manual button press silently doing nothing when a device's
   "Day" period default was set to off** - found live on a room's ceiling
   light after a button appeared to fire correctly (logged as "ran") but
@@ -547,6 +653,8 @@
   same way (Day default set to on) for the affected devices found via a
   config-wide sweep, not just the one reported.
 
+## 0.0.31 - 2026-09-13
+
 - **A room-level button can now toggle a custom condition directly**
   (e.g. a "Mys"/scene helper), not just a device or the whole room. A
   house often has a physical button wired to flip a scene-style
@@ -556,6 +664,8 @@
   own custom conditions to flip, and RoomFlow calls
   `homeassistant.toggle` on that condition's own entity when the button
   fires.
+
+## 0.0.30 - 2026-09-13
 
 - **A motion sensor's own hold time can now be configured, so the
   turn-off timeout means what it says.** A real motion sensor typically
@@ -571,6 +681,8 @@
   from when the person actually left, not from whenever the specific
   sensor's own hold time happens to expire. Defaults to 0 (no change in
   behavior) for every existing definition until set.
+
+## 0.0.29 - 2026-09-13
 
 - **A device's own icon (e.g. from a custom icon pack like Custom Brand
   Icons) now renders correctly in RoomFlow's panel.** RoomFlow is a
@@ -592,6 +704,8 @@
   live-updating the same way the device icons already do, not just on a
   full re-render.
 
+## 0.0.28 - 2026-09-13
+
 - **A flaky BLE/mesh reconnect no longer fires a phantom button press.**
   An `event.*` button trigger (e.g. a Plejd device with an unstable
   connection) can cycle `unavailable` -> its own last cached press
@@ -606,6 +720,8 @@
   press always reports a fresh timestamp, so this doesn't affect real
   button presses at all - only ones whose own timestamp gives them away
   as old.
+
+## 0.0.27 - 2026-09-12
 
 - **A genuine motion pulse now re-lights a motion_on device even when a
   sticky secondary trigger already had the room "active".** A motion
@@ -624,6 +740,8 @@
   off - independent of whether the combined flag itself flipped. Threshold
   triggers (humidity, etc.) don't gain this behavior on their own; only a
   real motion-type trigger's own on-transition does.
+
+## 0.0.26 - 2026-09-12
 
 - **Device commands are now sent blocking, so a real failure is no longer
   logged as a success.** Every light/switch service call RoomFlow makes
@@ -644,6 +762,8 @@
   the device log now only claims a light actually did something when it
   did.
 
+## 0.0.25 - 2026-09-11
+
 - **Motion-restore events now log as their own source instead of
   reusing `motion_on`.** A device configured with motion off but not
   motion on (e.g. turned on by a button, then left to motion purely to
@@ -654,6 +774,8 @@
   motion_on being disabled. That path now logs as `motion_restored`,
   keeping it clearly distinct from a genuine motion_on activation. No
   behavior change, log clarity only.
+
+## 0.0.24 - 2026-09-11
 
 - **A manual "turn on" button press is no longer blocked by an
   off-resolving condition or away override.** Previously, if a room
@@ -669,6 +791,8 @@
   brightness (set a period's default to a real "on" value, e.g. a dim
   night brightness, to control exactly what a press turns it on to during
   that period).
+
+## 0.0.22 - 2026-09-11
 
 - **Continuous hold-to-dim button action.** A device's Buttons section can
   now attach a trigger to "Hold to dim" - the light ramps brightness
@@ -690,6 +814,8 @@
   brightness, even when a separate toggle trigger shares the same
   physical button/input.
 
+## 0.0.21 - 2026-09-11
+
 - **A motion-controlled device left to dim-and-turn-off after motion
   stops now correctly restores to full brightness if motion comes back
   mid-countdown.** Previously this only worked for devices motion itself
@@ -700,6 +826,8 @@
   when it dimmed as a warning, it kept counting down to off regardless.
   Fixes the classic bathroom/toilet pattern of "button turns the light
   on, motion governs when it dims and turns back off."
+
+## 0.0.20 - 2026-09-10
 
 - **Genuine short vs. long press for press/release-only button entities
   (e.g. Plejd).** Hardware whose `event.*` entity only ever reports a
@@ -712,6 +840,9 @@
   milliseconds set per trigger). Bind two triggers to the same entity,
   one of each type, to get distinct short-press and long-press actions
   from a single physical button.
+
+## 0.0.19 - 2026-07-31
+
 - **Physical buttons can now bind directly to a raw device event, not
   just an entity - Shelly (gen1) built in.** Some button hardware (e.g.
   Shelly gen1 relays/inputs) fires a raw Home Assistant event
@@ -729,21 +860,25 @@
   hardware. See `BUTTON_PROFILES.md` for the Shelly gen1 profile details
   and a community "tested against" hardware list, and for how to add a
   new device profile.
+
 - **Button presses are now logged.** The Buttons tab has a new "Button
   activity" log showing every recognized press of a bound button,
   whether or not it ended up attached to anything - so a press that
   doesn't do what's expected is answerable from the card itself ("is
   Home Assistant even seeing this?") instead of only from server logs.
+
 - **Fixed: the card could keep running a stale cached copy of itself
   after an update.** The card's JS module URL now includes a
   `?v=<version>` query string that changes on every release, so the
   browser's own module cache can't silently keep serving an old version
   against a newer backend until a hard refresh.
+
 - **Fixed: a failed config save could fail silently.** If the
   `roomflow/save_config` websocket call was rejected (backend exception,
   connection dropped mid-request), the change stayed only in the card's
   in-memory state with no indication anything went wrong until the next
   reload quietly dropped it - now logged to the browser console.
+
 - **Button-driven "on" now applies the device's real per-period
   brightness/color, and devices can be bound to dim up/down.** Pressing a
   toggle/on button used to call a bare `light.turn_on`/`switch.turn_on`
@@ -757,12 +892,18 @@
   turn off. Also new: a device's Buttons section can bind a trigger to
   "Dim up"/"Dim down" (light devices only), stepping brightness by 10% per
   press.
+
+## 0.0.18 - 2026-07-31
+
 - **Fixed: adding a button trigger did nothing.** The new shared
   `button_triggers` catalog was never initialized to an empty list for
   existing configs (unlike `motion_sensors`/`rooms`/`buttons`), so both
   adding a fresh trigger and migrating old button bindings crashed with a
   silent JS error - "Add" in the Buttons tab just did nothing, and configs
   with existing bindings could fail to load at all.
+
+## 0.0.17 - 2026-07-30
+
 - **Buttons are now a shared trigger library, like motion sensors, with
   click-type support.** The Buttons tab is now a catalog of reusable
   button triggers (entity + optional click type: single/double/long
@@ -774,6 +915,9 @@
   than one attachment, and a Zigbee/Shelly button's single vs. long-press
   can trigger different things. Existing button bindings migrate
   automatically with no behavior change.
+
+## 0.0.16 - 2026-07-30
+
 - **Motion sensors are now a shared, named library instead of a
   per-room setting.** A new "Motion sensors" tab lets you build named,
   reusable motion-sensor definitions (sensors, timeout, dim-warning)
@@ -782,6 +926,9 @@
   the same room can react to two different sensors, and two rooms can
   share one. Existing per-room motion setups migrate automatically into
   their own definition with no behavior change.
+
+## 0.0.15 - 2026-07-30
+
 - **Button bindings can target one specific device, not just the whole
   room.** `toggle`/`off` button actions used to always act on every
   device in the room together (`toggle` even picked on-vs-off by majority
@@ -789,6 +936,9 @@
   same room to two different lights. Adding a button now lets you pick a
   device from the chosen room, or leave it as "Whole room" for the
   existing behavior.
+
+## 0.0.14 - 2026-07-30
+
 - **Ambient re-applies no longer fight manual changes.** Every routine
   recompute (a tracked sensor changing, a time boundary, or - if any
   period uses a sun condition - a 1-minute poll) used to re-issue the
@@ -802,6 +952,9 @@
   weekend/away state), not on every ambient tick in between. Explicit
   triggers (Test now, bound buttons' apply_now/force_period) are
   unaffected and still force a re-apply as before.
+
+## 0.0.11 - 2026-07-29
+
 - **Per-period control mode (schedule / motion sensor / button-manual),
   replacing the old "let the schedule control this period" checkbox.**
   Each device/period now picks explicitly how it's controlled: by the
@@ -811,13 +964,18 @@
   device can be schedule-driven during the day and motion-driven at
   night, per period, instead of one all-or-nothing device-wide motion
   flag. Existing configs migrate automatically with no behavior change.
+
 - **Device-wide default away behavior**, shown next to the period tabs
   and applying to every period while away, unless that period has its
   own away override enabled (existing per-period away setting still
   takes priority when set) - instead of having to configure away
   behavior period by period from scratch.
+
 - The device header icon now shows the entity's own registered icon
   (falling back to the generic lightbulb/plug icon only if it has none).
+
+## 0.0.10 - 2026-07-29
+
 - **Multiple independent schedules, so a room (e.g. outdoor lighting) can
   follow its own periods instead of the shared indoor one.** Periods used
   to be one single global list shared by every room. Settings -> Schedules
@@ -830,6 +988,9 @@
   timing and their own "current period"/per-period on-off sensors, grouped
   under a device named after the schedule so two schedules can both have a
   period called e.g. "morning" without colliding.
+
+## 0.0.9 - 2026-07-28
+
 - **Periods are now built from a condition list instead of 5 fixed source
   rows.** Each period previously always showed all 5 source types
   (schedule/sun/illuminance/boolean/sensor) at once, each with its own
@@ -845,6 +1006,7 @@
   order) with a true condition group wins, replacing the old special-cased
   clock-boundary race. Existing saved periods migrate automatically to the
   new shape with equivalent behavior.
+
 - **Fixed: `ha-switch`/`ha-textfield` fields could end up unreadable/
   uneditable (v0.0.7).** Unlike `ha-icon`, which is always part of Home
   Assistant's core frontend bundle, `ha-textfield`/`ha-switch` are only
@@ -856,11 +1018,17 @@
   field now checks `customElements.get(...)` first and falls back to a
   plain `<input>` when the native component isn't actually available, so
   it always works either way.
+
+## 0.0.7 - 2026-07-28
+
 - **Fixed: "Test now" (room and all-rooms) lost its icon after the first
   click.** The button's transient "Applying…"/"Done!" text was set via
   `textContent`, which wiped out the icon element inside it instead of
   just swapping the visible label. Now saves/restores `innerHTML` so the
   icon survives.
+
+## 0.0.6 - 2026-07-28
+
 - **Visual redesign of the card.** Icons throughout (device type, period,
   Default/Weekend/Away/condition variant, source type, and every action
   button), a shared stylesheet replacing most of the scattered inline
@@ -870,11 +1038,15 @@
   expand/collapse, open by default) with a live on/off status badge
   instead of plain text. Purely visual - no config shape or behavior
   changes.
+
+## 0.0.5 - 2026-07-28
+
 - **Fixed: a room's period tabs didn't work.** They shared the same
   `data-room-tab` attribute as the unrelated room-switcher tabs (Living
   Room/Kitchen/+ Room/etc.), so clicking a period tab was silently
   swallowed by the room-switcher's click handler instead. Renamed to
   `data-room-period-tab` to fix it.
+
 - **Room-level period overview tabs.** Each room now has its own row of
   period tabs (Morning/Day/Afternoon/Evening/Night) above its device list.
   Clicking one switches every device in the room to that period at once, so
@@ -882,6 +1054,9 @@
   period side by side, instead of opening each device and clicking through
   its own tabs individually. Devices can still be flipped to a different
   period on their own afterward for a closer look at just that one.
+
+## 0.0.4 - 2026-07-28
+
 - **The card and the config flow are now fully multi-language**, matching
   the README's 7 languages (sv/no/da/fi/de/fr/nl) plus English. The card
   (`www/roomflow-card.js`) picks its language from Home Assistant's own
@@ -891,11 +1066,17 @@
   (`custom_components/roomflow/translations/`) is translated the same way.
   Room/device/period/condition names you type in yourself are left alone —
   only the card's own labels, buttons, and help text are translated.
+
+## 0.0.2 - 2026-07-28
+
 - **Schedule/sun period sources can have a different time on weekends.**
   Once a Weekday/weekend source is configured, a schedule-sourced period
   can optionally set a separate start time for weekend days, and a
   sun-sourced period can optionally set a separate solar event/offset —
   without needing a whole separate period just for weekends.
+
+## 0.0.1 - 2026-07-28
+
 - **The card now lives inside the integration itself**
   (`custom_components/roomflow/www/roomflow-card.js`) instead of a separate
   top-level `www/` folder. Installing (HACS or manual) is now a single
@@ -904,6 +1085,7 @@
   Dashboards → Resources** steps are no longer needed. Requires Home
   Assistant 2024.7.0+ (bumped from 2024.1.0) for the static-path
   registration API this relies on
+
 - **Time-of-day periods are now a user-editable, priority-ordered list.**
   Morning/day/afternoon/evening/night are no longer fixed — add, remove,
   rename, and reorder periods freely from the card's Settings tab. Each
@@ -917,6 +1099,7 @@
   Existing installs migrate automatically: the 5 built-in periods keep
   their original ids, so no device behavior data or entity IDs change on
   upgrade
+
 - **Opt a device out of the schedule for specific periods.** The "Default"
   behavior per device/period now has its own on/off toggle, just like
   weekend/away already did — uncheck it for a period to leave that device
@@ -926,6 +1109,7 @@
   card's room-add flow along the way: most entities get their area from the
   *device* they belong to, not the entity itself, so devices in an area
   weren't being detected before
+
 - **Advanced per-device motion control.** Motion/threshold triggers are still
   room-level (OR-combined), but which *devices* react and their own
   off-delay are now per-device instead of one shared room timeout. Optional
@@ -934,6 +1118,7 @@
   (`toggle`/`off`) now locks a device out of motion control until the next
   fresh motion cycle (inactive→active), so a manual press doesn't get
   immediately fought by ongoing motion
+
 - **Per-room custom conditions.** Each room can now define its own ordered
   list of conditions (name + entity + expected state, e.g. `binary_sensor.
   daughter_home` is `on`), checked in priority order above away/weekend/
@@ -941,9 +1126,11 @@
   behavior per device, exactly like the built-in weekend/away overrides —
   useful for behavior tied to something specific to that room rather than
   the whole house's day-type/home-away state
+
 - Weekday/weekend "existing sensor" mode now also accepts a plain on/off
   `binary_sensor` (previously only text values like "weekend"/"helg" were
   recognized) — pick which polarity "on" means (weekday or weekend) per sensor
+
 - **All settings moved from the config flow into the card's Settings tab.**
   "Add integration" is now a single confirmation with nothing to fill in;
   time-of-day sources, weekday/weekend, home/away, and the RoomFlow device's
@@ -953,22 +1140,27 @@
   automatically (one-time, on first load after upgrading): whatever was set
   via the old config flow keeps working unchanged. The old "Configure"
   options flow no longer exists, since there's nothing left for it to edit
+
 - Time-of-day, weekday/weekend, and home/away can each independently be
   sourced from an existing sensor (as before) **or** built by RoomFlow itself
   with no external entity: a clock-time schedule per period, a weekday
   checklist, or a list of `person.*` entities — mix and match freely across
   the three
+
 - Time-of-day sources are combinable: pick any subset of existing sensor,
   existing per-period booleans (`binary_sensor`/`input_boolean`), illuminance
   (lux) sensor, sun position (solar event + offset per period), and clock
   schedule — RoomFlow tries them in that fixed order and uses whichever
   resolves first, as a fallback chain. Every source is optional; only
   picking at least one is required
+
 - New per-period `binary_sensor` output entities (morning/day/afternoon/
   evening/night) — "on" exactly when that period is the currently resolved
   one, regardless of which source(s) determined it
+
 - New sensor entities: current period, day type, and home state — real HA
   entities usable in your own automations
+
 - Diagnostics support (Settings → Devices & services → RoomFlow → Download
   diagnostics)
 

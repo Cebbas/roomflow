@@ -95,6 +95,7 @@ from .const import (
     infer_home_mode,
 )
 from .logs import async_load_logs, log_button_press, log_device_change, log_period_change
+from .thresholds import NumericConditionTracker, OPERATOR_RISE, async_seed_from_recorder, is_numeric_condition
 # websocket_api is imported lazily inside async_setup_entry (below), not
 # here at module level - it now imports condition-cascade helpers back
 # from this module (_active_room_conditions and friends), which aren't
@@ -145,8 +146,9 @@ def _pick_manual_on_behavior(
     day_type: str,
     home_state: str,
     away_default: dict | None = None,
+    active_season_ids: list[str] | None = None,
 ) -> dict | None:
-    """Same tier order `_pick_behavior` uses (condition > away > weekend >
+    """Same tier order `_pick_behavior` uses (condition > away > season > weekend >
     default) for a manual "turn on" button press specifically - except an
     off-resolving tier never gets to veto it. A condition/away override
     that's only there to force things off automatically (e.g. a "Natt"
@@ -167,6 +169,10 @@ def _pick_manual_on_behavior(
         return away_cfg
     if away_default and away_default.get("enabled") and home_state == "away" and away_default.get("state") == "on":
         return away_default
+    for season_id in active_season_ids or []:
+        season_cfg = behaviors.get(season_id)
+        if season_cfg and season_cfg.get("enabled") and season_cfg.get("state") == "on":
+            return season_cfg
     weekend_cfg = behaviors.get("weekend")
     if weekend_cfg and weekend_cfg.get("enabled") and day_type == "weekend" and weekend_cfg.get("state") == "on":
         return weekend_cfg
@@ -180,11 +186,15 @@ def _pick_behavior(
     home_state: str,
     default_enabled: bool = True,
     away_default: dict | None = None,
+    active_season_ids: list[str] | None = None,
 ) -> dict | None:
     """Pick the right variant for a device/period: room conditions (in
     priority order) > this period's own away override > the device-wide
     away default (used only when the period has no away override of its
-    own) > weekend > default. Returns None if nothing applies - including
+    own) > an active season's own variant (e.g. the kitchen lamp warmer
+    during Jul) > weekend > default. A season variant stands in for the
+    period's normal target, so like the default it's skipped while the
+    period's control mode isn't "schedule". Returns None if nothing applies - including
     when the period's control mode isn't "schedule" (`default_enabled`
     False), meaning "leave this device alone" here, while away/weekend/
     condition overrides still act if enabled."""
@@ -197,6 +207,11 @@ def _pick_behavior(
         return away_cfg
     if away_default and away_default.get("enabled") and home_state == "away":
         return away_default
+    if default_enabled:
+        for season_id in active_season_ids or []:
+            season_cfg = behaviors.get(season_id)
+            if season_cfg and season_cfg.get("enabled"):
+                return season_cfg
     weekend_cfg = behaviors.get("weekend")
     if weekend_cfg and weekend_cfg.get("enabled") and day_type == "weekend":
         return weekend_cfg
@@ -381,7 +396,25 @@ def _button_attachments_for_trigger(cfg: dict, trigger_id: str) -> list[tuple[di
     return result
 
 
+def _numeric_tracker(hass: HomeAssistant) -> NumericConditionTracker:
+    data = hass.data.setdefault(DOMAIN, {})
+    if "numeric_tracker" not in data:
+        data["numeric_tracker"] = NumericConditionTracker(hass)
+    return data["numeric_tracker"]
+
+
+def _all_conditions(cfg: dict) -> list[dict]:
+    """Every house, floor and room condition (not seasons)."""
+    conditions = list(cfg.get("house_conditions", [])) + list(cfg.get("floor_conditions", []))
+    for room in cfg.get("rooms", []):
+        conditions.extend(room.get("custom_conditions", []))
+    return conditions
+
+
 def _condition_active(hass: HomeAssistant, condition: dict) -> bool:
+    if is_numeric_condition(condition):
+        # above/below/rise on a sensor - see thresholds.py
+        return _numeric_tracker(hass).evaluate(condition)
     entity_id = condition.get("entity_id")
     expected = condition.get("state")
     if not entity_id or not expected:
@@ -451,6 +484,15 @@ def _active_season_ids(hass: HomeAssistant, cfg: dict) -> set[str]:
     return {season["id"] for season in cfg.get("seasons", []) if _condition_active(hass, season)}
 
 
+def _ordered_active_season_ids(hass: HomeAssistant, cfg: dict) -> list[str]:
+    """Behavior keys of the active seasons' per-device variants
+    ("season:<id>" - prefixed so a season can never collide with a
+    condition id), in the card's list order (top = highest priority). See
+    _pick_behavior."""
+    active = _active_season_ids(hass, cfg)
+    return [f"season:{season['id']}" for season in cfg.get("seasons", []) if season["id"] in active]
+
+
 def _entity_label_ids(hass: HomeAssistant, entity_id: str | None) -> set[str]:
     """HA label ids on an entity plus on the device it belongs to - a label
     is as often put on the device (Settings -> Devices) as on the entity."""
@@ -518,12 +560,11 @@ def _off_when_away_entities(hass: HomeAssistant, cfg: dict) -> list[str]:
     Natt, ...) to switch off the moment the house goes from home to away,
     so none of them outlives everyone leaving. Deduplicated, since several
     rooms' conditions can point at the same shared helper."""
-    conditions = list(cfg.get("house_conditions", [])) + list(cfg.get("floor_conditions", []))
-    for room in cfg.get("rooms", []):
-        conditions.extend(room.get("custom_conditions", []))
     result: list[str] = []
-    for condition in conditions:
+    for condition in _all_conditions(cfg):
         entity_id = condition.get("entity_id")
+        if is_numeric_condition(condition):
+            continue  # a sensor reading, nothing to switch off
         if condition.get("off_when_away") and entity_id not in result and _condition_active(hass, condition):
             result.append(entity_id)
     return result
@@ -850,8 +891,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data[DOMAIN].setdefault("condition_pinned", set())
     # "room_id:entity_id" -> the state a "button" device had before an
     # active condition took it over, restored when the condition ends (see
-    # _apply_single_device). In memory only: a restart drops it.
-    hass.data[DOMAIN].setdefault("condition_held", {})
+    # _apply_single_device). Saved to its own store, so a restart while a
+    # condition is on (or one ending during the restart) still restores.
+    held_store: Store = Store(hass, 1, "roomflow.condition_held")
+    hass.data[DOMAIN]["condition_held"] = dict(await held_store.async_load() or {})
+
+    def _save_condition_held() -> None:
+        snapshot = dict(hass.data[DOMAIN]["condition_held"])
+        held_store.async_delay_save(lambda: snapshot, 2)
     hass.data[DOMAIN].setdefault("last_logged_period", {})
     hass.data[DOMAIN].setdefault("last_applied_signature", {})
     await async_load_logs(hass)
@@ -1038,7 +1085,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             # Out of season (or hidden by an active one) - kept off
             # regardless of period, control mode, condition or away state.
             behavior = {"state": "off"}
-            held.pop(signature_key, None)
+            if signature_key in held:
+                del held[signature_key]
+                _save_condition_held()
         else:
             raw_behaviors = device.get("behaviors", {}).get(period)
             if not raw_behaviors:
@@ -1052,6 +1101,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 home_state,
                 default_enabled=control["mode"] != "button",
                 away_default=device.get("away_default"),
+                active_season_ids=_ordered_active_season_ids(hass, hass.data[DOMAIN]["config"]),
             )
             if control["mode"] == "button":
                 # A "button" device is normally left alone by the schedule,
@@ -1069,8 +1119,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                         hass, room, hass.data[DOMAIN]["config"], winner
                     ):
                         held[signature_key] = _snapshot_light_state(hass, entity_id)
+                        _save_condition_held()
                 elif signature_key in held:
                     previous = held.pop(signature_key)
+                    _save_condition_held()
                     if previous is not None and not behavior:
                         behavior = previous
             if not behavior:
@@ -1285,6 +1337,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             _get_day_type(),
             _get_home_state(),
             away_default=device.get("away_default"),
+            active_season_ids=_ordered_active_season_ids(hass, cfg),
         )
         if not behavior:
             return None, schedule_id, period, None
@@ -1787,7 +1840,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                     (c for c in room.get("custom_conditions", []) if c.get("id") == attachment.get("condition_id")),
                     None,
                 )
-                if condition and condition.get("entity_id"):
+                if condition and condition.get("entity_id") and not is_numeric_condition(condition):
                     await hass.services.async_call(
                         "homeassistant", "toggle", {"entity_id": condition["entity_id"]}, blocking=True
                     )
@@ -2348,14 +2401,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             tracked_entities.append(home_sensor)
         if home_mode == HOME_MODE_PERSONS:
             tracked_entities.extend(person_entities)
-        for room in cfg.get("rooms", []):
-            for condition in room.get("custom_conditions", []):
-                entity_id = condition.get("entity_id")
-                if entity_id:
-                    tracked_entities.append(entity_id)
-        for condition in cfg.get("floor_conditions", []) + cfg.get("house_conditions", []) + cfg.get("seasons", []):
+        numeric_entities: list[str] = []
+        for condition in _all_conditions(cfg) + cfg.get("seasons", []):
             entity_id = condition.get("entity_id")
-            if entity_id:
+            if not entity_id:
+                continue
+            if is_numeric_condition(condition):
+                numeric_entities.append(entity_id)
+            else:
                 tracked_entities.append(entity_id)
 
         if tracked_entities:
@@ -2374,6 +2427,32 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                     second=boundary.second,
                 )
             )
+
+        rise_conditions = [c for c in _all_conditions(cfg) if c.get("operator") == OPERATOR_RISE]
+        if rise_conditions:
+            # A rise is measured against a moving average and released
+            # after max_minutes even if the sensor never reports again -
+            # both need a clock, not only state changes.
+            hass.async_create_task(async_seed_from_recorder(hass, _numeric_tracker(hass), rise_conditions))
+
+        async def _numeric_tick(*_args) -> None:
+            # Only a condition actually flipping counts as an ambient
+            # change - a plain tick mustn't clear a forced period.
+            tracker = _numeric_tracker(hass)
+            before = tracker.active_keys()
+            for condition in _all_conditions(hass.data[DOMAIN]["config"]):
+                if is_numeric_condition(condition):
+                    tracker.evaluate(condition)
+            if tracker.active_keys() != before:
+                await _handle_relevant_change()
+
+        if numeric_entities:
+            # A humidity/illuminance sensor reports all the time; only a
+            # threshold condition actually switching on or off is an
+            # ambient change worth re-applying for.
+            unsubs.append(async_track_state_change_event(hass, numeric_entities, _numeric_tick))
+        if rise_conditions:
+            unsubs.append(async_track_time_interval(hass, _numeric_tick, timedelta(minutes=1)))
 
         if has_sun_condition:
             # Solar event times shift by a minute or two each day, so exact

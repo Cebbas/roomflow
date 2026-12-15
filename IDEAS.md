@@ -8,54 +8,7 @@ actually built.
 
 ## High priority
 
-### Holidays / specific dates and seasons
-
-Today's overrides are limited to away/weekend and per-room custom
-conditions driven by entity state - there's no notion of a *date-based*
-override, e.g. different behavior on public holidays (Christmas Eve,
-Midsummer, etc.), a custom date range (holiday/vacation weeks), or a
-recurring season of the year (summer vs. winter lighting). Concretely
-blocks a full migration of at least one real device (a seasonal advent/
-Christmas light left out of the kitchen migration for exactly this
-reason) - confirmed a second time in the vardagsrum migration
-(`light.vardagsrum_stjarnor`, a Christmas star group baked directly into
-the regular Morgon/Dag/Eftermiddag scenes with no date gating of its own
-in the source YAML), also left out for the same reason.
-
-Partly built: manually-switched seasons (`cfg.seasons`, each with its
-own RoomFlow switch, devices set to "only during"/"off during" a season)
-now cover the Christmas-star case. Still missing: anything *date-driven*
-(auto-on from a calendar or date range) and per-period season variants
-(different brightness/color during a season rather than just on/off).
-
-Possible approach: a new override tier (checked in precedence alongside/
-above weekend, similar to how away/weekend/default already stack) driven
-by either a `calendar.*` entity (Home Assistant's built-in calendar
-integrations, including holiday calendars, already expose "is today an
-event" as entity state) or a built-in date-range/recurring-date picker in
-the card, so it works without requiring a separate calendar integration.
-Each period's behavior would need its own holiday variant, mirroring how
-weekend/away overrides are defined per device/period today.
-
-### Threshold-based (numeric) room custom conditions
-
-Room-level custom conditions (`room.custom_conditions` in the config store,
-resolved by `_active_room_conditions` in `custom_components/roomflow/
-__init__.py`, edited via `_renderCustomConditionsBox` in `www/
-roomflow-card.js`) currently only support **exact string equality**:
-`entity_id`'s state must equal `state` exactly.
-
-This can't express a numeric/threshold condition — e.g. replicating a
-"dark outside" automation based on `sensor.illuminance < 500` isn't
-possible today; it only works for equality-style sensors (booleans,
-enums, scene names).
-
-Possible approach: extend each condition with an optional comparison
-operator (`equals` / `above` / `below`, mirroring the existing motion
-trigger's `type: threshold_above` concept in `room.motion.triggers`), and
-have `_active_room_conditions` branch on it the same way `_is_trigger_active`
-already does for motion triggers. The card's condition-row UI would need an
-operator `<select>` alongside the existing state-value `<input>`.
+_Nothing right now._
 
 ## Medium priority
 
@@ -100,7 +53,7 @@ home/away conditions, combined with AND-within-group/OR-between-groups
 logic. You can already build a simple on/off outdoor-lighting schedule
 with these today - e.g. a 2-period schedule: "På" (top priority, your
 own AND-conditions - say, after sunset AND an illuminance sensor below a
-threshold, once threshold-based conditions exist too) then a catch-all
+threshold) then a catch-all
 "Av" below it - but doing so means knowing to build it that way, with the
 same period-naming/sequencing ceremony as a full multi-period indoor
 schedule, for what's conceptually just "on when X, off otherwise."

@@ -68,7 +68,16 @@ rörelse-/sensortriggers ovanpå det.
   egen per-period (morgon/dag/eftermiddag/kväll/natt) beteendevariant per
   enhet, precis som helg/borta — praktiskt för beteende kopplat till något
   specifikt för det rummet (t.ex. en viss persons närvaro) snarare än hela
-  husets helg-/borta-tillstånd.
+  husets helg-/borta-tillstånd. Ett villkor kan också jämföra en sensors
+  värde: **över/under** en fast nivå, eller **stiger med** X enheter över
+  sensorns eget snitt de senaste N minuterna – t.ex. luftfuktigheten i
+  badrummet efter en dusch, där en fast nivå krånglar eftersom normalnivån
+  skiljer sig mellan sommar och vinter. Snittet fryses medan villkoret är
+  på, och en valfri hysteres hindrar att det slår av och på vid gränsen.
+- **Säsonger** (t.ex. Vinter, Jul) med egen switch, som kan slås på för
+  hand eller automatiskt efter ett årligt datumintervall eller en
+  kalender. Per enhet: bara på under säsongen, avstängd under den, eller
+  egen ljusstyrka/färg per period under säsongen.
 - **Transitionstider** — ett globalt standardvärde per period, kan
   åsidosättas per enhet/period.
 - **Fysiska knappar** — bind valfri entitet (t.ex. en Zigbee-knapp som visas

@@ -2,6 +2,38 @@
 
 ## Unreleased
 
+## 0.0.73 - 2026-12-15
+
+- **Motion definitions get a "rises over its average" trigger**
+  (`threshold_rise`: `rise`, `baseline_minutes`, `hysteresis`,
+  `max_minutes`) using the same engine as rise conditions - e.g. the
+  toilet's humidity keeping the lights on after a shower, whatever the
+  season's normal level. Checked every minute too, so the max time can
+  end it without the sensor reporting. The fixed `threshold_above`
+  trigger stays.
+- **Redesigned card.** Same features, simpler structure:
+  - The panel draws HA's own app toolbar, **menu button included**, so
+    HA's sidebar can be opened from RoomFlow on a phone or with the
+    sidebar hidden (`ha-menu-button`, fed `hass`/`narrow`).
+  - A side menu (a scrollable row on narrow screens) with **Rooms** and
+    **House** (conditions & seasons, buttons, motion sensors, settings)
+    instead of one tab row mixing rooms and settings.
+  - Room page: one "Settings for <period>" picker at the top, devices
+    first, then "Conditions in this room" and "Buttons for the whole
+    room" as collapsible sections with counts.
+  - Devices are collapsed by default with a one-line summary - how
+    they're controlled this period, what they do ("On · 60 % · 2700 K")
+    and a tag per exception. Opened: control mode as a segmented
+    control, **Normally**, **Exceptions** (only the ones in use; others
+    are "+ Weekend / + Away / + Mys / + Jul" chips) and a **More** section
+    for transition, away, seasons and buttons.
+  - Brightness shown in percent, colour temperature in K.
+  - Conditions and seasons are small cards: name and entity, "Active
+    when …", then options. Threshold fields are labelled.
+  - Every view has the same page header; settings sections, overview
+    and forms share one card style; native inputs styled to match HA.
+  - Shorter help texts, clearer Swedish wording ("Rörelsesensorer").
+
 ## 0.0.72 - 2026-12-15
 
 - **Sensor thresholds on house, floor and room conditions.** Next to

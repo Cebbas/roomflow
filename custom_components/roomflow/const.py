@@ -1,7 +1,7 @@
 import uuid
 
 DOMAIN = "roomflow"
-VERSION = "0.0.72"
+VERSION = "0.0.73"
 STORAGE_KEY = "roomflow.rooms"
 STORAGE_VERSION = 1
 

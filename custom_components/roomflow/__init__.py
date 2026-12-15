@@ -403,6 +403,20 @@ def _numeric_tracker(hass: HomeAssistant) -> NumericConditionTracker:
     return data["numeric_tracker"]
 
 
+def _rise_trigger_condition(trigger: dict) -> dict:
+    """A motion definition's "threshold_rise" trigger in the shape the
+    numeric tracker evaluates: rise `rise` over the last
+    `baseline_minutes`, released with hysteresis / after `max_minutes`."""
+    return {
+        "entity_id": trigger.get("entity_id"),
+        "operator": OPERATOR_RISE,
+        "value": trigger.get("rise") if trigger.get("rise") is not None else 10,
+        "baseline_minutes": trigger.get("baseline_minutes"),
+        "hysteresis": trigger.get("hysteresis"),
+        "max_minutes": trigger.get("max_minutes"),
+    }
+
+
 def _all_conditions(cfg: dict) -> list[dict]:
     """Every house, floor and room condition (not seasons)."""
     conditions = list(cfg.get("house_conditions", [])) + list(cfg.get("floor_conditions", []))
@@ -1915,6 +1929,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 return False
             threshold = trigger.get("threshold", 100)
             return value > threshold
+        if ttype == "threshold_rise":
+            # Rise over the sensor's own rolling average (thresholds.py) -
+            # e.g. humidity after a shower, whatever the season's normal is.
+            return _numeric_tracker(hass).evaluate(_rise_trigger_condition(trigger))
         return False
 
     def _is_definition_active(definition: dict) -> bool:
@@ -2242,6 +2260,26 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                         continue
                     _schedule_motion_off(room["id"], device, definition, period)
 
+    class _TickEvent:
+        """Stand-in for a state-change event when a clock tick (not the
+        sensor) flips a rise trigger - nothing 'just pulsed'."""
+
+        def __init__(self, entity_id: str) -> None:
+            state = hass.states.get(entity_id)
+            self.data = {"entity_id": entity_id, "new_state": state, "old_state": state}
+
+    async def _motion_rise_tick(_now) -> None:
+        """A rise trigger can end without the sensor reporting (its max
+        time running out), so check definitions with one every minute."""
+        cfg = hass.data[DOMAIN]["config"]
+        for definition in cfg.get("motion_sensors", []):
+            rise = [t for t in definition.get("triggers", []) if t.get("type") == "threshold_rise" and t.get("entity_id")]
+            if not rise:
+                continue
+            previous = hass.data[DOMAIN]["motion_active_state"].get(definition["id"], False)
+            if _is_definition_active(definition) != previous:
+                await _handle_motion_change(definition["id"], _TickEvent(rise[0]["entity_id"]))
+
     def _setup_motion_listeners() -> None:
         for unsub in hass.data[DOMAIN].get("motion_unsubs", []):
             unsub()
@@ -2294,6 +2332,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             unsubs.append(
                 async_track_state_change_event(hass, entity_ids, _make_handler(definition["id"]))
             )
+        rise_triggers = [
+            _rise_trigger_condition(t)
+            for definition in definitions
+            for t in definition.get("triggers", [])
+            if t.get("type") == "threshold_rise" and t.get("entity_id")
+        ]
+        if rise_triggers:
+            hass.async_create_task(async_seed_from_recorder(hass, _numeric_tracker(hass), rise_triggers))
+            unsubs.append(async_track_time_interval(hass, _motion_rise_tick, timedelta(minutes=1)))
         hass.data[DOMAIN]["motion_unsubs"] = unsubs
 
     hass.data[DOMAIN]["refresh_motion_fn"] = _setup_motion_listeners

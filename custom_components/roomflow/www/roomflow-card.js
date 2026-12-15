@@ -433,6 +433,44 @@ function emptyVariant(base, withToggle) {
 // in themselves are data, not UI copy, and are never looked up here.
 const STRINGS = {
   en: {
+    nav_rooms: "Rooms",
+    nav_add_room: "Add room",
+    nav_house: "House",
+    nav_house_conditions: "Conditions & seasons",
+    test_all_title: "Apply what every room should be doing right now",
+    test_now_title: "Apply what this room should be doing right now",
+    overview_sub: "What RoomFlow is doing right now, and what it has done lately.",
+    settings_sub: "Periods of the day, weekend, home/away and backup.",
+    room_buttons_help: "Physical buttons that act on the whole room. Buttons for a single lamp are set on that device.",
+    period_picker_label: "Settings for",
+    device_count_one: "1 device",
+    device_count: "{n} devices",
+    room_no_devices: "No devices in this room yet - add one below.",
+    remove_device_title: "Remove from room",
+    summary_on: "On",
+    summary_off: "Off",
+    summary_manual: "Manual - left alone by the schedule",
+    summary_motion: "Motion",
+    summary_only_season: "Only {name}",
+    summary_off_season: "Off during {name}",
+    control_mode_schedule_help: "Set automatically when the period starts.",
+    control_mode_motion_help: "Turns on with motion, off again after a while.",
+    control_mode_button_help: "The schedule leaves it alone - you switch it yourself. Exceptions below still apply.",
+    normal_label: "Normally during {period}",
+    normal_manual_help: "Manual this period - nothing is set automatically unless an exception below applies.",
+    exceptions_label: "Exceptions",
+    exceptions_help: "Used instead of the normal setting while they apply. Top wins: conditions, away, season, weekend.",
+    exceptions_none: "No exceptions.",
+    exceptions_unavailable: "No exceptions available - turn on weekend or home/away in Settings, or add a condition or season.",
+    exception_remove_title: "Remove this exception",
+    device_more: "More: transition, away, seasons, buttons",
+    conditions_empty: "No conditions yet.",
+    cond_active_when: "Active when",
+    move_up_title: "Higher priority",
+    move_down_title: "Lower priority",
+    remove_condition_title: "Remove condition",
+    auto_off_label: "Off at",
+    auto_off_weekend_label: "weekends",
     force_period_header: "Force period",
     force_period_help: "Holds the schedule in the chosen period until its own conditions move on to another period (or the house empties). Every device is re-applied right away, manual changes included; motion-controlled devices keep following motion.",
     force_period_button: "Force",
@@ -591,7 +629,7 @@ const STRINGS = {
       "Don't know these? Go to Developer Tools → Events, listen for `{event_type}`, press the button once, and copy the values shown.",
     copy_trigger_button: "Copy",
     import_trigger_button: "Paste trigger",
-    room_buttons_header: "Room buttons",
+    room_buttons_header: "Buttons for the whole room",
     device_buttons_header: "Buttons",
     no_button_triggers_hint: "No button triggers yet - add one in the Buttons tab first.",
     choose_button_trigger_option: "Choose button trigger…",
@@ -615,13 +653,11 @@ const STRINGS = {
     motion_sensor_name_placeholder: "Name (e.g. Bathroom mirror)",
 
     tab_house_conditions: "House & floors",
-    house_conditions_help:
-      "A house-wide condition (e.g. \"Cleaning\", \"Away trip\") applies to every room; a floor condition applies to every room on that floor - a room's own condition still wins over its floor's, which wins over the house's. Each device still needs its own per-period behavior set for a condition here, same as a room's own conditions, in that device's period editor.",
+    house_conditions_help: "Conditions that apply to every room, or every room on one floor - plus seasons. A room's own conditions win over its floor's, which win over the house's.",
     house_conditions_header: "Whole house",
     house_conditions_box_help: "Applies to every room in the house when active.",
     seasons_header: "Seasons",
-    seasons_help:
-      "Seasons such as Winter or Christmas. Each one gets its own RoomFlow switch - turn it on by hand, or let a date range or a calendar do it. Per device, pick whether it's only active during a season or hidden during it, and give it its own brightness/colour per period during the season.",
+    seasons_help: "E.g. Winter or Christmas. Switch on by hand, or by date or calendar. Per device: only during the season, off during it, or its own setting.",
     season_name_placeholder: "e.g. Christmas",
     new_season_name: "New season",
     season_toggle_title: "Turn this season on/off",
@@ -659,6 +695,8 @@ const STRINGS = {
     motion_or_logic_help: 'This counts as "active" if ANY condition below is currently true (OR logic).',
     add_motion_sensor: "+ Motion sensor",
     add_threshold: "+ Threshold (e.g. humidity)",
+    add_threshold_rise: "Rises over its average (e.g. humidity)",
+    motion_rise_label: "Value rises",
     turn_off_after: "Turn off after",
     turn_off_after_suffix: "minutes with no condition true (default for devices below with no override of their own)",
     dim_warning_label: "Dim as a warning before turning off",
@@ -667,9 +705,8 @@ const STRINGS = {
     minutes_before_off: "minutes before turning off - motion during this window restores full brightness instead.",
 
     condition_is: "is",
-    custom_conditions_header: "Custom conditions",
-    custom_conditions_help:
-      "Room-specific overrides, checked in priority order (top wins) - above away/weekend/default. Each gets its own morning/day/afternoon/evening/night behavior per device below, same as away/weekend.",
+    custom_conditions_header: "Conditions in this room",
+    custom_conditions_help: "When one of these is active, devices in the room use their exception for it instead of the normal setting. Top of the list wins.",
     add_condition: "+ Add condition",
 
     test_now: "Test now",
@@ -684,8 +721,8 @@ const STRINGS = {
 
     control_mode_label: "Controlled by",
     control_mode_schedule: "Schedule",
-    control_mode_motion: "Motion sensor",
-    control_mode_button: "Button / manual only",
+    control_mode_motion: "Motion",
+    control_mode_button: "Manual",
     motion_turns_on: "Turns on with motion",
     motion_turns_off: "Turns off with motion",
     away_default_label: "Default away behavior",
@@ -729,6 +766,9 @@ const STRINGS = {
     cond_baseline_label: "over the average of",
     cond_baseline_minutes_title: "Minutes the average is taken over",
     cond_minutes: "min",
+    cond_hysteresis_label: "hysteresis",
+    cond_hysteresis_auto: "auto",
+    cond_max_label: "max",
     cond_hysteresis_title: "Hysteresis: how far back it must go before the condition ends, so it doesn't flicker on and off at the limit. Empty = 0 for above/below, half the rise for \"rises by\".",
     cond_hysteresis_placeholder: "hyst.",
     cond_max_minutes_title: "A rise that lasts longer than this is released and the average restarted (default 120 min)",
@@ -751,6 +791,44 @@ const STRINGS = {
   },
 
   sv: {
+    nav_rooms: "Rum",
+    nav_add_room: "Lägg till rum",
+    nav_house: "Huset",
+    nav_house_conditions: "Villkor & säsonger",
+    test_all_title: "Ställ in alla rum som de ska vara just nu",
+    test_now_title: "Ställ in rummet som det ska vara just nu",
+    overview_sub: "Vad RoomFlow gör just nu och vad som har hänt nyligen.",
+    settings_sub: "Dygnets perioder, helg, hemma/borta och säkerhetskopia.",
+    room_buttons_help: "Fysiska knappar som styr hela rummet. Knappar för en enskild lampa ställs in på enheten.",
+    period_picker_label: "Inställningar för",
+    device_count_one: "1 enhet",
+    device_count: "{n} enheter",
+    room_no_devices: "Inga enheter i rummet än – lägg till en nedan.",
+    remove_device_title: "Ta bort från rummet",
+    summary_on: "På",
+    summary_off: "Av",
+    summary_manual: "Manuell – schemat rör den inte",
+    summary_motion: "Rörelse",
+    summary_only_season: "Bara {name}",
+    summary_off_season: "Av under {name}",
+    control_mode_schedule_help: "Ställs in automatiskt när perioden börjar.",
+    control_mode_motion_help: "Tänds vid rörelse och släcks igen efter en stund.",
+    control_mode_button_help: "Schemat låter den vara – du styr den själv. Undantagen nedan gäller ändå.",
+    normal_label: "Normalt under {period}",
+    normal_manual_help: "Manuell den här perioden – inget ställs in automatiskt om inte ett undantag nedan gäller.",
+    exceptions_label: "Undantag",
+    exceptions_help: "Används i stället för det normala medan de gäller. Överst vinner: villkor, borta, säsong, helg.",
+    exceptions_none: "Inga undantag.",
+    exceptions_unavailable: "Inga undantag tillgängliga – slå på helg eller hemma/borta under Inställningar, eller lägg till ett villkor eller en säsong.",
+    exception_remove_title: "Ta bort undantaget",
+    device_more: "Mer: övergång, borta, säsonger, knappar",
+    conditions_empty: "Inga villkor än.",
+    cond_active_when: "Aktivt när",
+    move_up_title: "Högre prioritet",
+    move_down_title: "Lägre prioritet",
+    remove_condition_title: "Ta bort villkoret",
+    auto_off_label: "Av kl.",
+    auto_off_weekend_label: "helger",
     force_period_header: "Tvinga period",
     force_period_help: "Håller schemat i vald period tills dess egna villkor går över till en annan period (eller huset blir tomt). Alla enheter tillämpas direkt, även manuellt ändrade; rörelsestyrda enheter fortsätter följa rörelse.",
     force_period_button: "Tvinga",
@@ -766,7 +844,7 @@ const STRINGS = {
     backup_import_failed: "Importen misslyckades: {error}",
     tab_add_room: "+ Rum",
     tab_buttons: "Knappar",
-    tab_motion_sensors: "Rörelsevakter",
+    tab_motion_sensors: "Rörelsesensorer",
     tab_settings: "Inställningar",
     tab_overview: "Översikt",
     test_all: "Testa alla",
@@ -909,7 +987,7 @@ const STRINGS = {
       "Vet du inte dessa? Gå till Utvecklarverktyg → Events, lyssna på `{event_type}`, tryck på knappen en gång och kopiera värdena som visas.",
     copy_trigger_button: "Kopiera",
     import_trigger_button: "Klistra in trigger",
-    room_buttons_header: "Rumsknappar",
+    room_buttons_header: "Knappar för hela rummet",
     device_buttons_header: "Knappar",
     no_button_triggers_hint: "Inga knapptriggers än - lägg till en i fliken Knappar först.",
     choose_button_trigger_option: "Välj knapptrigger…",
@@ -928,18 +1006,16 @@ const STRINGS = {
     no_conditions_for_toggle_hint: "Inga villkor än - lägg till ett nedan först.",
 
     motion_sensors_help:
-      "Bygg namngivna, återanvändbara rörelsevakter här en gång, välj sedan vilken varje enhet prenumererar på (per period) från dess egen styrningsinställning - inte en rumsomfattande brytare, så två enheter i samma rum kan reagera på olika sensorer, och två rum kan dela en.",
-    add_motion_sensor_header: "Lägg till rörelsevakt",
+      "Bygg namngivna, återanvändbara rörelsesensorer här en gång, välj sedan vilken varje enhet prenumererar på (per period) från dess egen styrningsinställning - inte en rumsomfattande brytare, så två enheter i samma rum kan reagera på olika sensorer, och två rum kan dela en.",
+    add_motion_sensor_header: "Lägg till rörelsesensor",
     motion_sensor_name_placeholder: "Namn (t.ex. Badrumsspegel)",
 
     tab_house_conditions: "Hus & våningar",
-    house_conditions_help:
-      "Ett husomfattande villkor (t.ex. \"Städning\", \"Bortrest\") gäller alla rum; ett våningsvillkor gäller alla rum på den våningen - ett rums eget villkor vinner ändå över våningens, som vinner över husets. Varje enhet behöver fortfarande ett eget beteende per period för ett villkor här, precis som för rummets egna villkor, i den enhetens periodredigerare.",
+    house_conditions_help: "Villkor som gäller alla rum, eller alla rum på en våning – plus säsonger. Rummets egna villkor vinner över våningens, som vinner över husets.",
     house_conditions_header: "Hela huset",
     house_conditions_box_help: "Gäller alla rum i huset när det är aktivt.",
     seasons_header: "Säsonger",
-    seasons_help:
-      "Säsonger som Vinter eller Jul. Varje säsong får en egen RoomFlow-switch - slå på den för hand, eller låt ett datumintervall eller en kalender göra det. Välj per enhet om den bara är aktiv under en säsong eller bortplockad under den, och ge den egen ljusstyrka/färg per period under säsongen.",
+    seasons_help: "T.ex. Vinter eller Jul. Slå på för hand, eller efter datum eller kalender. Per enhet: bara under säsongen, av under den, eller en egen inställning.",
     season_name_placeholder: "t.ex. Jul",
     new_season_name: "Ny säsong",
     season_toggle_title: "Slå på/av säsongen",
@@ -967,9 +1043,9 @@ const STRINGS = {
     season_hide_label_title: "HA-etikett – lampor med etiketten hålls avstängda under säsongen",
     season_hide_label_prefix: "Ej",
     floor_conditions_box_help: "Gäller alla rum på den här våningen när det är aktivt.",
-    no_motion_sensors_hint: "Inga rörelsevakter än - lägg till en i fliken Rörelsevakter först.",
-    motion_sensor_which_label: "Vilken rörelsevakt:",
-    choose_motion_sensor_option: "Välj rörelsevakt…",
+    no_motion_sensors_hint: "Vill du styra med rörelse? Lägg först till en sensor under Huset → Rörelsesensorer.",
+    motion_sensor_which_label: "Vilken rörelsesensor:",
+    choose_motion_sensor_option: "Välj rörelsesensor…",
     motion_sensor_value_above: "Sensorvärde över",
     motion_label: "Rörelse",
     motion_sensor_hold_label: "Sensorns egen hålltid (visar \"på\" så här länge efter att rörelsen faktiskt upphört)",
@@ -977,6 +1053,8 @@ const STRINGS = {
     motion_or_logic_help: 'Detta räknas som "aktivt" om NÅGOT villkor nedan just nu är sant (ELLER-logik).',
     add_motion_sensor: "+ Rörelsesensor",
     add_threshold: "+ Tröskelvärde (t.ex. luftfuktighet)",
+    add_threshold_rise: "Stiger över snittet (t.ex. luftfuktighet)",
+    motion_rise_label: "Värdet stiger",
     turn_off_after: "Stäng av efter",
     turn_off_after_suffix: "minuter utan att något villkor är sant (standard för enheter nedan utan egen inställning)",
     dim_warning_label: "Dimra som en varning innan avstängning",
@@ -985,9 +1063,8 @@ const STRINGS = {
     minutes_before_off: "minuter innan avstängning - rörelse under det fönstret återställer full ljusstyrka istället.",
 
     condition_is: "är",
-    custom_conditions_header: "Egna villkor",
-    custom_conditions_help:
-      "Rumsspecifika undantag, kontrollerade i prioritetsordning (överst vinner) - ovanför borta/helg/standard. Varje villkor får sin egen morgon/dag/eftermiddag/kväll/natt-beteendevariant per enhet nedan, precis som helg/borta.",
+    custom_conditions_header: "Villkor i rummet",
+    custom_conditions_help: "När ett av dessa är aktivt använder rummets enheter sitt undantag för det i stället för det normala. Överst i listan vinner.",
     add_condition: "+ Lägg till villkor",
 
     test_now: "Testa nu",
@@ -1002,11 +1079,11 @@ const STRINGS = {
 
     control_mode_label: "Styrs av",
     control_mode_schedule: "Schema",
-    control_mode_motion: "Rörelsesensor",
-    control_mode_button: "Knapp/manuellt läge",
+    control_mode_motion: "Rörelse",
+    control_mode_button: "Manuell",
     motion_turns_on: "Tänds av rörelse",
     motion_turns_off: "Släcks av rörelse",
-    away_default_label: "Standardbeteende för borta",
+    away_default_label: "När ingen är hemma (alla perioder)",
     away_default_help:
       "Gäller alla perioder när du är borta, om inte en period ovan har egen inställning för borta aktiverad",
     custom_setting_for: "Egen inställning för {label}",
@@ -1047,6 +1124,9 @@ const STRINGS = {
     cond_baseline_label: "över snittet för",
     cond_baseline_minutes_title: "Antal minuter snittet räknas över",
     cond_minutes: "min",
+    cond_hysteresis_label: "hysteres",
+    cond_hysteresis_auto: "auto",
+    cond_max_label: "max",
     cond_hysteresis_title: "Hysteres: hur långt tillbaka värdet måste gå innan villkoret slutar, så att det inte slår av och på vid gränsen. Tomt = 0 för över/under, halva ökningen för \"stiger med\".",
     cond_hysteresis_placeholder: "hyst.",
     cond_max_minutes_title: "En ökning som varar längre än så här släpps och snittet börjar om (standard 120 min)",
@@ -2392,6 +2472,10 @@ function textField(attrsHtml) {
     ? `<ha-textfield ${attrsHtml}></ha-textfield>`
     : `<input ${attrsHtml} />`;
 }
+// Brightness 0-255 as a whole percentage, as HA itself shows it.
+function pct(brightness) {
+  return Math.round(((brightness ?? 255) / 255) * 100);
+}
 function switchEl(attrsHtml) {
   return typeof customElements !== "undefined" && customElements.get("ha-switch")
     ? `<ha-switch ${attrsHtml}></ha-switch>`
@@ -2441,21 +2525,6 @@ const RF_STYLES = `
 <style>
   .rf-root { font-size: 0.95em; }
   .rf-root ha-icon { --mdc-icon-size: 20px; color: var(--secondary-text-color); }
-
-  .rf-topbar {
-    display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 1px solid var(--divider-color); padding: 0 8px;
-  }
-  .rf-tabs { display: flex; overflow-x: auto; }
-  .rf-tab {
-    display: flex; align-items: center; gap: 6px;
-    background: none; border: none; border-bottom: 2px solid transparent;
-    padding: 10px 12px; cursor: pointer; font-size: 0.95em; white-space: nowrap;
-    color: var(--secondary-text-color); font-family: inherit;
-  }
-  .rf-tab ha-icon { --mdc-icon-size: 18px; }
-  .rf-tab.active { border-bottom-color: var(--primary-color); color: var(--primary-color); font-weight: 600; }
-  .rf-tab.active ha-icon { color: var(--primary-color); }
 
   .rf-btn {
     display: inline-flex; align-items: center; gap: 6px;
@@ -2603,6 +2672,207 @@ const RF_STYLES = `
   .rf-root ha-switch { flex: none; vertical-align: middle; }
 
   .rf-empty { opacity: 0.65; font-size: 0.9em; padding: 8px 0; }
+
+  /* ---------- App shell (v0.0.73 redesign) ---------- */
+  :host, roomflow-card { display: block; }
+  .rf-app {
+    display: flex; flex-direction: column; min-height: 100vh;
+    background: var(--primary-background-color); color: var(--primary-text-color);
+  }
+  .rf-app.rf-in-card { min-height: 0; background: none; }
+  .rf-toolbar {
+    position: sticky; top: 0; z-index: 4;
+    display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 8px 0 4px;
+    background: var(--app-header-background-color, var(--primary-color));
+    color: var(--app-header-text-color, var(--text-primary-color, #fff));
+    border-bottom: var(--app-header-border-bottom, none);
+    box-sizing: border-box;
+  }
+  .rf-toolbar ha-menu-button { color: inherit; }
+  .rf-toolbar-title { flex: 1; font-size: 20px; font-weight: 400; margin-left: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rf-toolbar .rf-btn { background: rgba(255, 255, 255, 0.16); color: inherit; }
+  .rf-toolbar ha-icon { color: inherit; }
+  .rf-in-card .rf-toolbar { position: static; background: none; color: var(--primary-text-color); border-bottom: 1px solid var(--divider-color); }
+  .rf-in-card .rf-toolbar .rf-btn { background: var(--primary-color); color: var(--text-primary-color, #fff); }
+
+  .rf-layout { display: flex; flex: 1; min-height: 0; min-width: 0; }
+  .rf-layout > * { min-width: 0; }
+  .rf-app { max-width: 100%; overflow-x: clip; }
+  .rf-nav {
+    flex: none; width: 232px; box-sizing: border-box; padding: 12px 8px;
+    border-right: 1px solid var(--divider-color); background: var(--card-background-color);
+    position: sticky; top: 56px; align-self: flex-start; max-height: calc(100vh - 56px); overflow-y: auto;
+  }
+  .rf-nav-heading {
+    font-size: 0.75em; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--secondary-text-color); padding: 14px 12px 6px;
+  }
+  .rf-nav-heading:first-child { padding-top: 4px; }
+  .rf-nav-item {
+    display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box;
+    padding: 9px 12px; border: none; border-radius: 10px; background: none; cursor: pointer;
+    font: inherit; font-size: 0.95em; color: var(--primary-text-color); text-align: left;
+  }
+  .rf-nav-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rf-nav-item:hover { background: var(--secondary-background-color); }
+  .rf-nav-item.active {
+    background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.14); color: var(--primary-color); font-weight: 600;
+  }
+  .rf-nav-item.active ha-icon { color: var(--primary-color); }
+  .rf-nav-item.rf-nav-add { color: var(--primary-color); }
+  .rf-nav-item.rf-nav-add ha-icon { color: var(--primary-color); }
+  .rf-main { flex: 1; min-width: 0; padding: 20px 24px 40px; box-sizing: border-box; }
+  .rf-main-inner { max-width: 960px; margin: 0 auto; }
+
+  @media (max-width: 870px) {
+    .rf-layout { flex-direction: column; }
+    .rf-nav {
+      width: auto; max-height: none; position: static; display: flex; gap: 6px; overflow-x: auto;
+      padding: 8px; border-right: none; border-bottom: 1px solid var(--divider-color);
+    }
+    .rf-nav-heading { display: none; }
+    .rf-nav-item { width: auto; flex: none; padding: 7px 12px; border: 1px solid var(--divider-color); border-radius: 999px; }
+    .rf-main { padding: 14px 12px 32px; }
+    .rf-device-header .rf-badge { display: none; }
+    .rf-page-title h2 { font-size: 1.25em; }
+    .rf-toolbar-title { font-size: 18px; margin-left: 4px; }
+  }
+
+  /* Form controls: native inputs/selects styled to sit alongside HA's own */
+  .rf-root select,
+  .rf-root input:not([type="range"]):not([type="checkbox"]):not([type="radio"]) {
+    font: inherit; font-size: 0.92em; color: var(--primary-text-color);
+    background: var(--card-background-color); border: 1px solid var(--divider-color);
+    border-radius: 8px; padding: 7px 9px; box-sizing: border-box; min-height: 36px;
+  }
+  .rf-root select:focus, .rf-root input:focus { outline: 2px solid rgba(var(--rgb-primary-color, 3, 169, 244), 0.4); outline-offset: 0; border-color: var(--primary-color); }
+
+  /* Page header */
+  .rf-page-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .rf-page-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .rf-page-title h2 { margin: 0; font-size: 1.5em; font-weight: 400; }
+  .rf-page-title .rf-page-icon {
+    --mdc-icon-size: 26px; display: flex; align-items: center; justify-content: center; flex: none;
+    width: 44px; height: 44px; border-radius: 12px;
+    background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.12); color: var(--primary-color);
+  }
+  .rf-page-title .rf-page-icon ha-icon { color: var(--primary-color); --mdc-icon-size: 26px; }
+  .rf-page-sub { font-size: 0.85em; color: var(--secondary-text-color); margin-top: 2px; }
+  .rf-page-actions { display: flex; align-items: center; gap: 4px; }
+
+  /* Collapsible sections */
+  .rf-block {
+    background: var(--card-background-color); border: 1px solid var(--divider-color);
+    border-radius: 14px; margin-bottom: 14px; overflow: hidden;
+  }
+  .rf-block-head {
+    display: flex; align-items: center; gap: 10px; padding: 14px 16px; cursor: pointer; user-select: none;
+  }
+  .rf-block-head .rf-block-title { flex: 1; font-weight: 600; }
+  .rf-block-head .rf-count {
+    font-size: 0.78em; padding: 1px 8px; border-radius: 999px;
+    background: var(--secondary-background-color); color: var(--secondary-text-color);
+  }
+  .rf-block-head .rf-caret { opacity: 0.5; }
+  .rf-block-body { padding: 0 16px 16px; }
+  .rf-block-body > .rf-help:first-child { margin-top: 0; margin-bottom: 8px; }
+  .rf-block .rf-card { background: var(--secondary-background-color); }
+
+  /* Period picker */
+  .rf-period-bar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .rf-period-bar-label { font-size: 0.85em; color: var(--secondary-text-color); }
+  .rf-segment {
+    display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px;
+    background: var(--secondary-background-color); border-radius: 12px;
+  }
+  .rf-segment button, .rf-segment label {
+    display: inline-flex; align-items: center; gap: 6px; border: none; background: none; cursor: pointer;
+    font: inherit; font-size: 0.88em; padding: 6px 12px; border-radius: 9px; color: var(--secondary-text-color);
+  }
+  .rf-segment ha-icon { --mdc-icon-size: 17px; }
+  .rf-segment .active, .rf-segment label.active {
+    background: var(--card-background-color); color: var(--primary-text-color); font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  }
+  .rf-segment .active ha-icon { color: var(--primary-color); }
+  .rf-segment input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+
+  /* Device cards */
+  .rf-device { border-radius: 14px; }
+  .rf-device-header { padding: 12px 14px; gap: 10px; }
+  .rf-device-main { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+  .rf-device-avatar {
+    display: flex; align-items: center; justify-content: center; flex: none;
+    width: 38px; height: 38px; border-radius: 50%; background: var(--secondary-background-color);
+  }
+  .rf-device-avatar.rf-on { background: rgba(255, 193, 7, 0.18); }
+  .rf-device-avatar.rf-on ha-icon { color: #f9a825; }
+  .rf-device-titles { min-width: 0; flex: 1; }
+  .rf-device-titles .rf-device-text { font-weight: 500; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rf-device-summary { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.82em; color: var(--secondary-text-color); margin-top: 2px; }
+  .rf-device-summary ha-icon { --mdc-icon-size: 15px; }
+  .rf-tag {
+    display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px; border-radius: 999px;
+    font-size: 0.92em; background: var(--secondary-background-color); color: var(--secondary-text-color); white-space: nowrap;
+  }
+  .rf-tag ha-icon { --mdc-icon-size: 13px; }
+  .rf-tag-weekend { background: #8e6fce22; color: #7c5cbf; }
+  .rf-tag-away { background: #ff8a5022; color: #e0662f; }
+  .rf-tag-condition { background: #26a69a22; color: #1b8a7f; }
+  .rf-tag-season { background: #ab47bc22; color: #9234a8; }
+  .rf-device-body { padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+  .rf-sub-title {
+    display: flex; align-items: center; gap: 8px; font-size: 0.78em; font-weight: 600;
+    letter-spacing: 0.05em; text-transform: uppercase; color: var(--secondary-text-color); margin-bottom: 6px;
+  }
+  .rf-device-body .rf-variant { margin-top: 0; }
+  .rf-variant + .rf-variant { margin-top: 8px; }
+  .rf-variant { border-radius: 10px; padding: 10px 12px; }
+  .rf-variant-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .rf-variant-controls { display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; gap: 8px 16px; margin-top: 8px; }
+  .rf-variant-controls .rf-slider-row { margin-top: 0; display: flex; align-items: center; gap: 8px; font-size: 0.85em; }
+  .rf-variant-controls .rf-slider-row input[type="range"] { flex: 1; min-width: 80px; }
+  .rf-variant-controls .rf-slider-val { min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; color: var(--secondary-text-color); }
+  @media (max-width: 600px) { .rf-variant-controls { grid-template-columns: 1fr; } }
+  .rf-add-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .rf-add-chip {
+    display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font: inherit; font-size: 0.85em;
+    padding: 5px 12px; border-radius: 999px; border: 1px dashed var(--divider-color);
+    background: none; color: var(--primary-text-color);
+  }
+  .rf-add-chip:hover { border-color: var(--primary-color); color: var(--primary-color); }
+  .rf-add-chip ha-icon { --mdc-icon-size: 15px; }
+  .rf-more { border-top: 1px solid var(--divider-color); padding-top: 10px; }
+  .rf-more > summary { cursor: pointer; font-size: 0.9em; color: var(--primary-color); list-style: none; display: flex; align-items: center; gap: 6px; }
+  .rf-more > summary::-webkit-details-marker { display: none; }
+  .rf-more[open] > summary { margin-bottom: 10px; }
+
+  /* Settings sections read as cards like everything else */
+  .rf-main .rf-section {
+    background: var(--card-background-color); border: 1px solid var(--divider-color);
+    border-radius: 14px; padding: 14px 16px; margin: 0 0 14px;
+  }
+  .rf-main .rf-section-title { margin-bottom: 4px; }
+  .rf-main > .rf-main-inner > .rf-card, .rf-main .rf-card {
+    background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 14px; padding: 14px 16px;
+  }
+  .rf-main .rf-block .rf-card, .rf-main .rf-device .rf-card { background: var(--secondary-background-color); border: none; }
+
+  /* Condition cards */
+  .rf-cond {
+    border: 1px solid var(--divider-color); border-radius: 12px; padding: 10px 12px; margin-top: 8px;
+    background: var(--card-background-color);
+  }
+  .rf-cond-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rf-cond-line + .rf-cond-line { margin-top: 8px; }
+  .rf-cond-name { flex: 1 1 140px; min-width: 120px; }
+  .rf-cond-entity { flex: 2 1 200px; min-width: 160px; }
+  .rf-cond-label { font-size: 0.85em; color: var(--secondary-text-color); white-space: nowrap; }
+  .rf-cond-options { font-size: 0.85em; color: var(--secondary-text-color); gap: 14px; }
+  .rf-cond-options label { display: flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+  .rf-cond-actions { display: flex; align-items: center; margin-left: auto; }
 </style>
 `;
 
@@ -2712,6 +2982,8 @@ class RoomFlowCard extends HTMLElement {
     } else if (this._activeRoomId) {
       // Only refresh live-status text, don't fully re-render on every tick
       this._updateLiveStatusTexts();
+      const menu = this.querySelector("ha-menu-button");
+      if (menu) menu.hass = hass;
     }
   }
 
@@ -3287,6 +3559,7 @@ class RoomFlowCard extends HTMLElement {
     if (!definition) return;
     const trigger = { id: uid(), type: type, entity_id: "" };
     if (type === "threshold_above") trigger.threshold = 60;
+    if (type === "threshold_rise") trigger.rise = 10;
     definition.triggers.push(trigger);
     this._scheduleSave();
     this._render();
@@ -3906,7 +4179,7 @@ class RoomFlowCard extends HTMLElement {
       .filter(Boolean)
       .map((def) => {
         const motionTrigger = (def.triggers || []).find((t) => (t.type || "motion") === "motion");
-        const humidityTrigger = (def.triggers || []).find((t) => t.type === "threshold_above");
+        const humidityTrigger = (def.triggers || []).find((t) => t.type === "threshold_above" || t.type === "threshold_rise");
         let html = "";
         if (motionTrigger && motionTrigger.entity_id) {
           const st = this._hass && this._hass.states[motionTrigger.entity_id];
@@ -4108,9 +4381,10 @@ class RoomFlowCard extends HTMLElement {
     );
 
     return `
+      ${this._pageHeader("mdi:view-dashboard-outline", this._t("tab_overview"), this._t("overview_sub"))}
       <div class="rf-card">
         <div class="rf-card-title">
-          ${icon("mdi:view-dashboard-outline")}${this._t("overview_status_header")}
+          ${icon("mdi:list-status")}${this._t("overview_status_header")}
           <button class="rf-icon-btn" style="margin-left:auto" data-refresh-dashboard title="${this._t("overview_refresh")}">${icon("mdi:refresh")}</button>
         </div>
         ${currentStatusHtml}
@@ -4253,6 +4527,11 @@ class RoomFlowCard extends HTMLElement {
         el.className = `rf-badge ${this._liveStatusClass(device)}`.trim();
       }
     });
+    this.querySelectorAll("[data-live-avatar]").forEach((el) => {
+      const { roomId, entityId } = parseDeviceKey(el.getAttribute("data-live-avatar"));
+      const device = this._findDevice(roomId, entityId);
+      if (device) el.className = `rf-device-avatar ${this._liveStatusClass(device)}`.trim();
+    });
     this.querySelectorAll("[data-live-status-icon]").forEach((el) => {
       const { roomId, entityId } = parseDeviceKey(el.getAttribute("data-live-status-icon"));
       const device = this._findDevice(roomId, entityId);
@@ -4377,10 +4656,48 @@ class RoomFlowCard extends HTMLElement {
     // Collapse/expand a device card - checked after data-remove-device
     // above so clicking the remove button (which lives inside this same
     // header) removes the device instead of also toggling the card.
+    const variantEnable = e.target.closest("[data-variant-enable], [data-variant-disable]");
+    if (variantEnable) {
+      const enable = variantEnable.hasAttribute("data-variant-enable");
+      const [deviceKey, period, variant] = variantEnable
+        .getAttribute(enable ? "data-variant-enable" : "data-variant-disable")
+        .split("|");
+      const { roomId, entityId } = parseDeviceKey(deviceKey);
+      const device = this._findDevice(roomId, entityId);
+      if (device && device.behaviors[period]) {
+        if (!device.behaviors[period][variant]) {
+          device.behaviors[period][variant] = emptyVariant(device.behaviors[period].default, true);
+        }
+        device.behaviors[period][variant].enabled = enable;
+        this._scheduleSave();
+        this._render();
+      }
+      return;
+    }
+
+    const deviceMore = e.target.closest("[data-device-more]");
+    if (deviceMore) {
+      if (!this._openDeviceMore) this._openDeviceMore = {};
+      const key = deviceMore.getAttribute("data-device-more");
+      this._openDeviceMore[key] = !this._openDeviceMore[key];
+      this._render();
+      return;
+    }
+
+    const blockToggle = e.target.closest("[data-block-toggle]");
+    if (blockToggle) {
+      const key = blockToggle.getAttribute("data-block-toggle");
+      if (!this._openBlocks) this._openBlocks = {};
+      const current = this._openBlocks[key] ?? blockToggle.getAttribute("data-block-default") === "1";
+      this._openBlocks[key] = !current;
+      this._render();
+      return;
+    }
+
     const deviceToggle = e.target.closest("[data-device-toggle]");
     if (deviceToggle) {
       const deviceKey = deviceToggle.getAttribute("data-device-toggle");
-      this._openDevices[deviceKey] = this._openDevices[deviceKey] === false;
+      this._openDevices[deviceKey] = !this._openDevices[deviceKey];
       this._render();
       return;
     }
@@ -4928,6 +5245,14 @@ class RoomFlowCard extends HTMLElement {
     if (motionEntity) {
       const [definitionId, triggerId] = motionEntity.getAttribute("data-motion-trigger-entity").split("|");
       this._updateMotionTrigger(definitionId, triggerId, "entity_id", motionEntity.value.trim());
+      return;
+    }
+
+    const motionNum = e.target.closest("[data-motion-trigger-num]");
+    if (motionNum) {
+      const [definitionId, triggerId, field] = motionNum.getAttribute("data-motion-trigger-num").split("|");
+      const val = parseFloat(motionNum.value);
+      this._updateMotionTrigger(definitionId, triggerId, field, Number.isNaN(val) ? null : val);
       return;
     }
 
@@ -5515,7 +5840,7 @@ class RoomFlowCard extends HTMLElement {
         target[key] = parseInt(field.value, 10);
       }
       this._scheduleSave();
-      if (key === "state") this._render();
+      this._render(); // the header summary shows these values too
     }
   }
 
@@ -5528,10 +5853,10 @@ class RoomFlowCard extends HTMLElement {
       const variantPrefix = parts.slice(0, 3).join("|");
       if (key === "brightness") {
         const span = this.querySelector(`[data-brightness-val="${variantPrefix}"]`);
-        if (span) span.textContent = field.value;
+        if (span) span.textContent = `${pct(Number(field.value))} %`;
       } else if (key === "color_temp_kelvin") {
         const span = this.querySelector(`[data-kelvin-val="${variantPrefix}"]`);
-        if (span) span.textContent = field.value;
+        if (span) span.textContent = `${field.value} K`;
       }
       return;
     }
@@ -5542,10 +5867,10 @@ class RoomFlowCard extends HTMLElement {
       const awayPrefix = `${deviceKey}|__away_default`;
       if (key === "brightness") {
         const span = this.querySelector(`[data-brightness-val="${awayPrefix}"]`);
-        if (span) span.textContent = awayField.value;
+        if (span) span.textContent = `${pct(Number(awayField.value))} %`;
       } else if (key === "color_temp_kelvin") {
         const span = this.querySelector(`[data-kelvin-val="${awayPrefix}"]`);
-        if (span) span.textContent = awayField.value;
+        if (span) span.textContent = `${awayField.value} K`;
       }
     }
   }
@@ -5568,12 +5893,23 @@ class RoomFlowCard extends HTMLElement {
       this._activeRoomId = rooms.length ? rooms[0].id : "__add__";
     }
 
-    const tabBtn = (id, label, iconName) => `
-      <button data-room-tab="${id}" class="rf-tab${id === this._activeRoomId ? " active" : ""}">
-        ${iconName ? icon(iconName) : ""}${label}
+    // Navigation: rooms on their own, house-wide setup in its own group,
+    // so a room tab is never squeezed in among settings tabs.
+    const navItem = (id, label, iconName, extraClass = "") => `
+      <button data-room-tab="${id}" class="rf-nav-item${id === this._activeRoomId ? " active" : ""}${extraClass}" title="${label}">
+        ${iconName ? icon(iconName) : ""}<span>${label}</span>
       </button>`;
+    const navHtml = `
+      ${navItem("__overview__", this._t("tab_overview"), "mdi:view-dashboard-outline")}
+      <div class="rf-nav-heading">${this._t("nav_rooms")}</div>
+      ${rooms.map((r) => navItem(r.id, r.name, this._roomIcon(r))).join("")}
+      ${navItem("__add__", this._t("nav_add_room"), "mdi:plus", " rf-nav-add")}
+      <div class="rf-nav-heading">${this._t("nav_house")}</div>
+      ${navItem("__house__", this._t("nav_house_conditions"), "mdi:home-city-outline")}
+      ${navItem("__buttons__", this._t("tab_buttons"), "mdi:gesture-tap-button")}
+      ${navItem("__motion__", this._t("tab_motion_sensors"), "mdi:motion-sensor")}
+      ${navItem("__settings__", this._t("tab_settings"), "mdi:cog-outline")}`;
 
-    const roomTabsHtml = rooms.map((r) => tabBtn(r.id, r.name, this._roomIcon(r))).join("");
     const activeRoom = rooms.find((r) => r.id === this._activeRoomId);
 
     let contentHtml;
@@ -5602,27 +5938,59 @@ class RoomFlowCard extends HTMLElement {
       </datalist>
     `;
 
+    // As a sidebar panel (no setConfig) RoomFlow is a full page and draws
+    // HA's own app toolbar, menu button included - without it there's no
+    // way to open HA's sidebar on a phone or with the sidebar hidden.
+    const inPanel = !this._config;
+    const scrollY = this._scrollContainerTop();
     this.innerHTML = `
       ${RF_STYLES}
-      <ha-card header="RoomFlow" class="rf-root">
-        <div class="rf-topbar">
-          <div class="rf-tabs">
-            ${tabBtn("__overview__", this._t("tab_overview"), "mdi:view-dashboard-outline")}
-            ${roomTabsHtml}
-            ${tabBtn("__add__", this._t("tab_add_room").replace(/^\+\s*/, ""), "mdi:plus")}
-            ${tabBtn("__buttons__", this._t("tab_buttons"), "mdi:gesture-tap-button")}
-            ${tabBtn("__motion__", this._t("tab_motion_sensors"), "mdi:motion-sensor")}
-            ${tabBtn("__house__", this._t("tab_house_conditions"), "mdi:home-city-outline")}
-            ${tabBtn("__settings__", this._t("tab_settings"), "mdi:cog-outline")}
-          </div>
-          <button id="apply-all-btn" class="rf-btn" style="margin:6px">${icon("mdi:play-outline")}${this._t("test_all")}</button>
-        </div>
-        <div style="padding:16px">
-          ${contentHtml}
+      <div class="rf-root rf-app${inPanel ? "" : " rf-in-card"}">
+        <header class="rf-toolbar">
+          ${inPanel ? "<ha-menu-button></ha-menu-button>" : ""}
+          <div class="rf-toolbar-title">RoomFlow</div>
+          <button id="apply-all-btn" class="rf-btn" title="${this._t("test_all_title")}">${icon("mdi:play-outline")}${this._t("test_all")}</button>
+        </header>
+        <div class="rf-layout">
+          <nav class="rf-nav">${navHtml}</nav>
+          <main class="rf-main"><div class="rf-main-inner">${contentHtml}</div></main>
         </div>
         ${datalistHtml}
-      </ha-card>
+      </div>
     `;
+    this._wireMenuButton();
+    this._restoreScroll(scrollY);
+  }
+
+  // ha-menu-button needs hass/narrow as properties, not attributes.
+  _wireMenuButton() {
+    const menu = this.querySelector("ha-menu-button");
+    if (!menu) return;
+    menu.hass = this._hass;
+    menu.narrow = !!this._narrow;
+  }
+
+  set narrow(value) {
+    this._narrow = value;
+    this._wireMenuButton();
+  }
+
+  get narrow() {
+    return this._narrow;
+  }
+
+  set panel(value) {
+    this._panel = value;
+  }
+
+  // A full re-render replaces the whole page; keep the scroll position so
+  // toggling a switch halfway down doesn't jump back to the top.
+  _scrollContainerTop() {
+    return window.scrollY || document.documentElement.scrollTop || 0;
+  }
+
+  _restoreScroll(y) {
+    if (y) window.scrollTo(0, y);
   }
 
   _renderAddRoomForm() {
@@ -5667,8 +6035,9 @@ class RoomFlowCard extends HTMLElement {
 
     return `
       <div>
-        ${capsInfo}
-        <div style="margin-top:20px;border-top:1px solid var(--divider-color);padding-top:4px">
+        ${this._pageHeader("mdi:cog-outline", this._t("tab_settings"), this._t("settings_sub"))}
+        <div class="rf-card">${capsInfo}</div>
+        <div>
           ${this._renderSchedulesSection()}
           ${this._renderDayTypeSection()}
           ${this._renderHomeSection()}
@@ -6040,10 +6409,7 @@ class RoomFlowCard extends HTMLElement {
 
     return `
       <div>
-        <div class="rf-section-title">${icon("mdi:gesture-tap-button")}${this._t("buttons_header")}</div>
-        <div class="rf-help">
-          ${this._t("buttons_help")}
-        </div>
+        ${this._pageHeader("mdi:gesture-tap-button", this._t("buttons_header"), this._t("buttons_help"))}
         <div style="margin-top:12px">${triggersHtml}</div>
         <div class="rf-card" style="margin-top:16px">
           <div class="rf-card-title">${icon("mdi:plus-circle-outline")}${this._t("add_button_trigger_header")}</div>
@@ -6121,6 +6487,35 @@ class RoomFlowCard extends HTMLElement {
 
     const triggerRows = triggers
       .map((t) => {
+        if (t.type === "threshold_rise") {
+          // Rise over the sensor's own recent average (backend thresholds.py)
+          // - for humidity, whose normal level differs summer vs winter.
+          const unit = (this._hass?.states[t.entity_id]?.attributes || {}).unit_of_measurement || "";
+          const num = (field, placeholder, title, width = 60) =>
+            `<input type="number" step="any" data-motion-trigger-num="${definition.id}|${t.id}|${field}" value="${t[field] ?? ""}"
+              placeholder="${placeholder}" ${title ? `title="${title}"` : ""} style="width:${width}px" />`;
+          const st = this._hass && t.entity_id ? this._hass.states[t.entity_id] : null;
+          return `
+          <div class="rf-cond">
+            <div class="rf-cond-line">
+              ${icon("mdi:chart-line-variant")}
+              <span class="rf-cond-label">${this._t("motion_rise_label")}</span>
+              <input class="rf-cond-entity" list="all-entities-list" data-motion-trigger-entity="${definition.id}|${t.id}"
+                value="${t.entity_id || ""}" placeholder="sensor.…_humidity" />
+              ${st ? `<span class="rf-cond-label">${this._t("cond_live_now", { value: `${st.state} ${unit}`.trim() })}</span>` : ""}
+              <div class="rf-cond-actions">
+                <button class="rf-icon-btn rf-danger" data-remove-motion-trigger="${definition.id}|${t.id}">${icon("mdi:close")}</button>
+              </div>
+            </div>
+            <div class="rf-cond-line">
+              <span class="rf-cond-label">${this._t("cond_op_rise")}</span>
+              ${num("rise", "10", "", 64)}<span class="rf-cond-label">${unit} ${this._t("cond_baseline_label")}</span>
+              ${num("baseline_minutes", "30", this._t("cond_baseline_minutes_title"), 56)}<span class="rf-cond-label">${this._t("cond_minutes")}</span>
+              <span class="rf-cond-label">${this._t("cond_hysteresis_label")}</span>${num("hysteresis", this._t("cond_hysteresis_auto"), this._t("cond_hysteresis_title"), 64)}
+              <span class="rf-cond-label">${this._t("cond_max_label")}</span>${num("max_minutes", "120", this._t("cond_max_minutes_title"), 60)}<span class="rf-cond-label">${this._t("cond_minutes")}</span>
+            </div>
+          </div>`;
+        }
         if (t.type === "threshold_above") {
           return `
           <div style="display:flex;align-items:center;gap:6px;margin-top:6px">
@@ -6162,6 +6557,7 @@ class RoomFlowCard extends HTMLElement {
           ${triggerRows}
           <div style="margin-top:8px">
             <button class="rf-btn rf-btn-flat" data-add-motion-trigger="${definition.id}|motion">${icon("mdi:motion-sensor")}${this._t("add_motion_sensor")}</button>
+            <button class="rf-btn rf-btn-flat" data-add-motion-trigger="${definition.id}|threshold_rise">${icon("mdi:chart-line-variant")}${this._t("add_threshold_rise")}</button>
             <button class="rf-btn rf-btn-flat" data-add-motion-trigger="${definition.id}|threshold_above">${icon("mdi:gauge")}${this._t("add_threshold")}</button>
           </div>
           <div style="margin-top:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -6191,10 +6587,7 @@ class RoomFlowCard extends HTMLElement {
 
     return `
       <div>
-        <div class="rf-section-title">${icon("mdi:motion-sensor")}${this._t("tab_motion_sensors")}</div>
-        <div class="rf-help">
-          ${this._t("motion_sensors_help")}
-        </div>
+        ${this._pageHeader("mdi:motion-sensor", this._t("tab_motion_sensors"), this._t("motion_sensors_help"))}
         <div style="margin-top:12px">${definitionsHtml}</div>
         <div class="rf-card">
           <div class="rf-card-title">${icon("mdi:plus-circle-outline")}${this._t("add_motion_sensor_header")}</div>
@@ -6213,8 +6606,7 @@ class RoomFlowCard extends HTMLElement {
 
     return `
       <div>
-        <div class="rf-section-title">${icon("mdi:home-city-outline")}${this._t("tab_house_conditions")}</div>
-        <div class="rf-help">${this._t("house_conditions_help")}</div>
+        ${this._pageHeader("mdi:home-city-outline", this._t("nav_house_conditions"), this._t("house_conditions_help"))}
         ${this._renderSeasonsBox()}
         ${this._renderHouseConditionsBox()}
         ${floorBoxesHtml}
@@ -6226,34 +6618,46 @@ class RoomFlowCard extends HTMLElement {
   // that vary (data-attribute key, list, move handlers) differ between
   // the three scopes, so this one renderer backs all of them.
   _renderConditionRows(conditions, { scope, scopeKey, nameAttr, entityAttr, createAttr, stateAttr, autoOffAttr, autoOffWeekendAttr, offAwayAttr, restoreAttr, moveUpAttr, moveDownAttr, removeAttr }) {
+    if (!conditions.length) return `<div class="rf-empty">${this._t("conditions_empty")}</div>`;
     return conditions
-      .map(
-        (c, i) => {
-          const numeric = ["above", "below", "rise"].includes(c.operator);
-          const path = `${scope}|${scopeKey(c)}|${c.id}`;
-          return `
-      <div style="display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap">
-        ${textField(`${nameAttr(c)} value="${c.name || ""}" placeholder="${this._t("name_placeholder")}" style="width:120px"`)}
-        <input list="all-entities-list" ${entityAttr(c)}
-          value="${c.entity_id || ""}" placeholder="${numeric ? "sensor...." : "binary_sensor...."}" style="width:200px" />
-        ${numeric ? "" : `<button class="rf-icon-btn" ${createAttr(c)} title="${this._t("create_helper_title")}">${icon("mdi:plus-circle-outline")}</button>`}
-        ${this._renderConditionOperatorFields(c, path, stateAttr)}
-        ${c.managed && !numeric
-          ? `<input type="time" ${autoOffAttr(c)} value="${(c.auto_off_time || "").slice(0, 5)}" title="${this._t("auto_off_time_title")}" style="width:110px" />
-             <input type="time" ${autoOffWeekendAttr(c)} value="${(c.auto_off_time_weekend || "").slice(0, 5)}" title="${this._t("auto_off_time_weekend_title")}" style="width:110px" />`
-          : ""}
-        <label title="${this._t("off_when_away_title")}" style="display:flex;align-items:center;gap:4px;font-size:0.85em;white-space:nowrap;cursor:pointer">
-          ${switchEl(`${offAwayAttr(c)} ${c.off_when_away ? "checked" : ""}`)}${this._t("off_when_away_label")}
-        </label>
-        <label title="${this._t("restore_buttons_title")}" style="display:flex;align-items:center;gap:4px;font-size:0.85em;white-space:nowrap;cursor:pointer">
-          ${switchEl(`${restoreAttr(c)} ${c.restore_button_devices ? "checked" : ""}`)}${this._t("restore_buttons_label")}
-        </label>
-        <button class="rf-icon-btn" ${moveUpAttr(c)} ${i === 0 ? "disabled" : ""}>${icon("mdi:arrow-up")}</button>
-        <button class="rf-icon-btn" ${moveDownAttr(c)} ${i === conditions.length - 1 ? "disabled" : ""}>${icon("mdi:arrow-down")}</button>
-        <button class="rf-icon-btn rf-danger" ${removeAttr(c)}>${icon("mdi:close")}</button>
+      .map((c, i) => {
+        const numeric = ["above", "below", "rise"].includes(c.operator);
+        const path = `${scope}|${scopeKey(c)}|${c.id}`;
+        // Line 1: what it's called and what it watches. Line 2: when it's
+        // active. Line 3: what else it does - small, out of the way.
+        return `
+      <div class="rf-cond">
+        <div class="rf-cond-line">
+          <input class="rf-cond-name" ${nameAttr(c)} value="${c.name || ""}" placeholder="${this._t("name_placeholder")}" />
+          <input class="rf-cond-entity" list="all-entities-list" ${entityAttr(c)}
+            value="${c.entity_id || ""}" placeholder="${numeric ? "sensor.…" : "input_boolean.… / switch.…"}" />
+          ${numeric ? "" : `<button class="rf-icon-btn" ${createAttr(c)} title="${this._t("create_helper_title")}">${icon("mdi:plus-circle-outline")}</button>`}
+          <div class="rf-cond-actions">
+            <button class="rf-icon-btn" ${moveUpAttr(c)} ${i === 0 ? "disabled" : ""} title="${this._t("move_up_title")}">${icon("mdi:arrow-up")}</button>
+            <button class="rf-icon-btn" ${moveDownAttr(c)} ${i === conditions.length - 1 ? "disabled" : ""} title="${this._t("move_down_title")}">${icon("mdi:arrow-down")}</button>
+            <button class="rf-icon-btn rf-danger" ${removeAttr(c)} title="${this._t("remove_condition_title")}">${icon("mdi:delete-outline")}</button>
+          </div>
+        </div>
+        <div class="rf-cond-line">
+          <span class="rf-cond-label">${this._t("cond_active_when")}</span>
+          ${this._renderConditionOperatorFields(c, path, stateAttr)}
+        </div>
+        <div class="rf-cond-line rf-cond-options">
+          ${numeric ? "" : `<label title="${this._t("off_when_away_title")}">
+            ${switchEl(`${offAwayAttr(c)} ${c.off_when_away ? "checked" : ""}`)}${this._t("off_when_away_label")}
+          </label>`}
+          <label title="${this._t("restore_buttons_title")}">
+            ${switchEl(`${restoreAttr(c)} ${c.restore_button_devices ? "checked" : ""}`)}${this._t("restore_buttons_label")}
+          </label>
+          ${c.managed && !numeric
+            ? `<label title="${this._t("auto_off_time_title")}">${icon("mdi:timer-off-outline")}${this._t("auto_off_label")}
+                 <input type="time" ${autoOffAttr(c)} value="${(c.auto_off_time || "").slice(0, 5)}" style="width:104px" /></label>
+               <label title="${this._t("auto_off_time_weekend_title")}">${this._t("auto_off_weekend_label")}
+                 <input type="time" ${autoOffWeekendAttr(c)} value="${(c.auto_off_time_weekend || "").slice(0, 5)}" style="width:104px" /></label>`
+            : ""}
+        </div>
       </div>`;
-        }
-      )
+      })
       .join("");
   }
 
@@ -6283,8 +6687,9 @@ class RoomFlowCard extends HTMLElement {
     } else {
       html += `${num("value", this._t("cond_value_placeholder"))}<span style="opacity:0.7;font-size:0.85em">${unit}</span>`;
     }
-    html += num("hysteresis", this._t("cond_hysteresis_placeholder"), this._t("cond_hysteresis_title"), 60);
-    if (op === "rise") html += num("max_minutes", "120", this._t("cond_max_minutes_title"), 60);
+    const small = (text) => `<span class="rf-cond-label">${text}</span>`;
+    html += small(this._t("cond_hysteresis_label")) + num("hysteresis", this._t("cond_hysteresis_auto"), this._t("cond_hysteresis_title"), 70);
+    if (op === "rise") html += small(this._t("cond_max_label")) + num("max_minutes", "120", this._t("cond_max_minutes_title"), 64) + small(this._t("cond_minutes"));
     return html + this._renderConditionLive(c, path, op, unit);
   }
 
@@ -6402,8 +6807,8 @@ class RoomFlowCard extends HTMLElement {
               .join("")}
           </select>`;
         return `
-      <div style="margin-top:6px">
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <div class="rf-cond">
+        <div class="rf-cond-line">
           ${switchEl(`data-season-toggle="${s.id}" ${st && st.state === "on" ? "checked" : ""} title="${this._t("season_toggle_title")}"`)}
           ${textField(`data-season-name="${s.id}" value="${s.name || ""}" placeholder="${this._t("name_placeholder")}" style="width:140px"`)}
           <small style="opacity:0.7">${s.entity_id}</small>
@@ -6421,17 +6826,13 @@ class RoomFlowCard extends HTMLElement {
       })
       .join("");
 
-    return `
-      <div class="rf-card">
-        <div class="rf-card-title">${icon("mdi:calendar-star")}${this._t("seasons_header")}</div>
-        <div class="rf-help" style="margin-top:0">${this._t("seasons_help")}</div>
+    return this._block("seasons", "mdi:calendar-star", this._t("seasons_header"), seasons.length, `
+        <div class="rf-help">${this._t("seasons_help")}</div>
         ${rows}
-        <div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <input id="new-season-name" placeholder="${this._t("season_name_placeholder")}" style="width:180px" />
           <button id="add-season-btn" class="rf-btn rf-btn-flat">${icon("mdi:plus")}${this._t("add")}</button>
-        </div>
-      </div>
-    `;
+        </div>`, true);
   }
 
   // When a season switches itself: a yearly date range ("MM-DD" auto_start
@@ -6453,7 +6854,7 @@ class RoomFlowCard extends HTMLElement {
         </select>`;
     };
     return `
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 0 46px;font-size:0.9em" title="${this._t("season_auto_title")}">
+      <div class="rf-cond-line" style="font-size:0.9em" title="${this._t("season_auto_title")}">
         ${icon("mdi:calendar-sync-outline")}
         <span style="opacity:0.8">${this._t("season_auto_label")} ${this._t("season_auto_from")}</span>
         ${datePicker("auto_start", s.auto_start)}
@@ -6528,16 +6929,12 @@ class RoomFlowCard extends HTMLElement {
       removeAttr: (c) => `data-remove-house-condition="${c.id}"`,
     });
 
-    return `
-      <div class="rf-card">
-        <div class="rf-card-title">${icon("mdi:home-city-outline")}${this._t("house_conditions_header")}</div>
-        <div class="rf-help" style="margin-top:0">${this._t("house_conditions_box_help")}</div>
+    return this._block("house", "mdi:home-outline", this._t("house_conditions_header"), conditions.length, `
+        <div class="rf-help">${this._t("house_conditions_box_help")}</div>
         ${rows}
-        <div style="margin-top:8px">
-          <button class="rf-btn rf-btn-flat" data-add-house-condition>${icon("mdi:plus")}${this._t("add_condition")}</button>
-        </div>
-      </div>
-    `;
+        <div style="margin-top:10px">
+          <button class="rf-btn rf-btn-flat" data-add-house-condition>${icon("mdi:plus")}${this._t("add_condition").replace(/^\+\s*/, "")}</button>
+        </div>`, true);
   }
 
   _renderFloorConditionsBox(floor) {
@@ -6558,16 +6955,12 @@ class RoomFlowCard extends HTMLElement {
       removeAttr: (c) => `data-remove-floor-condition="${c.id}"`,
     });
 
-    return `
-      <div class="rf-card">
-        <div class="rf-card-title">${icon(floor.icon || "mdi:floor-plan")}${floor.name}</div>
-        <div class="rf-help" style="margin-top:0">${this._t("floor_conditions_box_help")}</div>
+    return this._block(`floor|${floor.floor_id}`, floor.icon || "mdi:floor-plan", floor.name, conditions.length, `
+        <div class="rf-help">${this._t("floor_conditions_box_help")}</div>
         ${rows}
-        <div style="margin-top:8px">
-          <button class="rf-btn rf-btn-flat" data-add-floor-condition="${floor.floor_id}">${icon("mdi:plus")}${this._t("add_condition")}</button>
-        </div>
-      </div>
-    `;
+        <div style="margin-top:10px">
+          <button class="rf-btn rf-btn-flat" data-add-floor-condition="${floor.floor_id}">${icon("mdi:plus")}${this._t("add_condition").replace(/^\+\s*/, "")}</button>
+        </div>`, conditions.length > 0);
   }
 
   _renderRoomButtons(room) {
@@ -6605,10 +6998,8 @@ class RoomFlowCard extends HTMLElement {
     const periodOptions = roomPeriods.map((p) => `<option value="${p.id}">${p.name}</option>`).join("");
     const conditionOptions = roomConditions.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
 
-    return `
-      <div class="rf-card">
-        <div class="rf-card-title">${icon("mdi:gesture-tap-button")}${this._t("room_buttons_header")}</div>
-        ${triggers.length ? "" : `<div class="rf-help" style="margin-top:0">${this._t("no_button_triggers_hint")}</div>`}
+    return this._block(`room-buttons|${room.id}`, "mdi:gesture-tap-button", this._t("room_buttons_header"), (room.buttons || []).length, `
+        <div class="rf-help">${this._t(triggers.length ? "room_buttons_help" : "no_button_triggers_hint")}</div>
         ${rows}
         <div class="rf-room-button-add" style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <select data-field="trigger">
@@ -6631,9 +7022,40 @@ class RoomFlowCard extends HTMLElement {
               : `<span class="rf-help" style="margin:0">${this._t("no_conditions_for_toggle_hint")}</span>`}
           </span>
           <button data-add-room-button="${room.id}" class="rf-btn rf-btn-flat">${icon("mdi:plus")}${this._t("add")}</button>
+        </div>`);
+  }
+
+  // Page heading shared by every view: icon tile, title, one-line intro.
+  _pageHeader(iconName, title, sub = "", actionsHtml = "") {
+    return `
+      <div class="rf-page-header">
+        <div class="rf-page-title">
+          <div class="rf-page-icon">${icon(iconName)}</div>
+          <div>
+            <h2>${title}</h2>
+            ${sub ? `<div class="rf-page-sub">${sub}</div>` : ""}
+          </div>
         </div>
-      </div>
-    `;
+        ${actionsHtml ? `<div class="rf-page-actions">${actionsHtml}</div>` : ""}
+      </div>`;
+  }
+
+  // A collapsible section on a page: header with icon, title and an item
+  // count, body only rendered while open. Open state per key lives in
+  // _openBlocks; `defaultOpen` applies until the user toggles it.
+  _block(key, iconName, title, count, bodyHtml, defaultOpen = false) {
+    if (!this._openBlocks) this._openBlocks = {};
+    const open = this._openBlocks[key] ?? defaultOpen;
+    return `
+      <section class="rf-block">
+        <div class="rf-block-head" data-block-toggle="${key}" data-block-default="${defaultOpen ? 1 : 0}">
+          ${icon(iconName)}
+          <span class="rf-block-title">${title}</span>
+          ${count ? `<span class="rf-count">${count}</span>` : ""}
+          ${icon(open ? "mdi:chevron-up" : "mdi:chevron-down", "", "rf-caret")}
+        </div>
+        ${open ? `<div class="rf-block-body">${bodyHtml}</div>` : ""}
+      </section>`;
   }
 
   _renderCustomConditionsBox(room) {
@@ -6655,18 +7077,12 @@ class RoomFlowCard extends HTMLElement {
       removeAttr: (c) => `data-remove-custom-condition="${key(c)}"`,
     });
 
-    return `
-      <div class="rf-card">
-        <div class="rf-card-title">${icon("mdi:tune-variant")}${this._t("custom_conditions_header")}</div>
-        <div class="rf-help" style="margin-top:0">
-          ${this._t("custom_conditions_help")}
-        </div>
+    return this._block(`room-conditions|${room.id}`, "mdi:tune-variant", this._t("custom_conditions_header"), conditions.length, `
+        <div class="rf-help">${this._t("custom_conditions_help")}</div>
         ${rows}
-        <div style="margin-top:8px">
-          <button class="rf-btn rf-btn-flat" data-add-custom-condition="${room.id}">${icon("mdi:plus")}${this._t("add_condition")}</button>
-        </div>
-      </div>
-    `;
+        <div style="margin-top:10px">
+          <button class="rf-btn rf-btn-flat" data-add-custom-condition="${room.id}">${icon("mdi:plus")}${this._t("add_condition").replace(/^\+\s*/, "")}</button>
+        </div>`);
   }
 
   // One row of period tabs for the whole room: clicking a period here
@@ -6680,17 +7096,19 @@ class RoomFlowCard extends HTMLElement {
     const periods = this._roomPeriods(room);
     if (!periods.length) return "";
     const activePeriod = this._activeRoomPeriod[room.id] || periods[0].id;
-
     const tabsHtml = periods
       .map(
         (p) => `
-      <button data-room-period-tab="${room.id}|${p.id}" class="rf-chip${p.id === activePeriod ? " active" : ""}">
+      <button data-room-period-tab="${room.id}|${p.id}" class="${p.id === activePeriod ? "active" : ""}">
         ${icon(periodIcon(p.id))}${p.name}
       </button>`
       )
       .join("");
-
-    return `<div class="rf-chip-row" style="margin-bottom:14px">${tabsHtml}</div>`;
+    return `
+      <div class="rf-period-bar">
+        <span class="rf-period-bar-label">${this._t("period_picker_label")}</span>
+        <div class="rf-segment">${tabsHtml}</div>
+      </div>`;
   }
 
   _renderRoom(room) {
@@ -6699,84 +7117,146 @@ class RoomFlowCard extends HTMLElement {
     const entityOptions = availEntities
       .map((e) => `<option value="${e.entity_id}">${e.name} (${e.entity_id})</option>`)
       .join("");
+    const floor = this._floorForRoom(room.id);
+    const area = room.area_id ? (this._areas || []).find((a) => a.area_id === room.area_id) : null;
+    const subtitle = [area && area.name !== room.name ? area.name : null, floor ? floor.name : null]
+      .filter(Boolean)
+      .join(" · ");
+    const deviceCount = this._t(room.devices.length === 1 ? "device_count_one" : "device_count", { n: room.devices.length });
 
     return `
-      <div>
-        <div class="rf-room-header">
-          <h2>${icon(this._roomIcon(room))}${room.name}</h2>
+      <div class="rf-page-header">
+        <div class="rf-page-title">
+          <div class="rf-page-icon">${icon(this._roomIcon(room))}</div>
           <div>
-            <button class="rf-btn rf-btn-flat" data-apply-room="${room.id}">${icon("mdi:play-outline")}${this._t("test_now")}</button>
-            <button class="rf-btn rf-btn-flat" data-duplicate-room="${room.id}">${icon("mdi:content-copy")}${this._t("duplicate_room")}</button>
-            <button class="rf-btn rf-btn-danger" data-remove-room="${room.id}">${icon("mdi:delete-outline")}${this._t("remove_room")}</button>
+            <h2>${room.name}</h2>
+            <div class="rf-page-sub">${[deviceCount, subtitle].filter(Boolean).join(" · ")}</div>
           </div>
         </div>
-        ${this._renderRoomButtons(room)}
-        ${this._renderCustomConditionsBox(room)}
-        ${this._renderRoomPeriodTabs(room)}
-        <div>${devicesHtml}</div>
-        <div style="margin-top:14px;display:flex;align-items:center;gap:8px">
-          ${icon("mdi:plus-circle-outline")}
-          <select data-new-device="${room.id}">
-            <option value="">${this._t("add_device_option")}</option>
-            ${entityOptions}
-          </select>
+        <div class="rf-page-actions">
+          <button class="rf-btn" data-apply-room="${room.id}" title="${this._t("test_now_title")}">${icon("mdi:play-outline")}${this._t("test_now")}</button>
+          <button class="rf-icon-btn" data-duplicate-room="${room.id}" title="${this._t("duplicate_room")}">${icon("mdi:content-copy")}</button>
+          <button class="rf-icon-btn rf-danger" data-remove-room="${room.id}" title="${this._t("remove_room")}">${icon("mdi:delete-outline")}</button>
+        </div>
+      </div>
+      ${this._renderRoomPeriodTabs(room)}
+      <div>${devicesHtml || `<div class="rf-empty">${this._t("room_no_devices")}</div>`}</div>
+      <div style="margin:4px 0 22px;display:flex;align-items:center;gap:8px">
+        <select data-new-device="${room.id}" style="flex:1;max-width:420px">
+          <option value="">${this._t("add_device_option")}</option>
+          ${entityOptions}
+        </select>
+      </div>
+      ${this._renderCustomConditionsBox(room)}
+      ${this._renderRoomButtons(room)}
+    `;
+  }
+
+  // One behavior variant (Default, Weekend, Away, a condition or a
+  // season) for one device/period: on/off plus brightness and colour
+  // temperature where the device supports them, laid out on one row.
+  // `removable` adds a header with the variant's name and a remove
+  // button (turns it back off - see data-variant-disable).
+  _renderVariantControls(deviceKey, device, period, variantKey, label, removable) {
+    const variant = device.behaviors[period][variantKey];
+    const supportsBrightness = !!device.supports_brightness;
+    const supportsColorTemp = !!device.supports_color_temp;
+    const fieldPrefix = `${deviceKey}|${period}|${variantKey}`;
+    const variantClass = this._variantClass(variantKey);
+    const isOn = variant.state === "on";
+    const brightness = variant.brightness ?? 255;
+
+    const headHtml = removable
+      ? `<div class="rf-variant-head">
+          <div class="rf-variant-title">${icon(VARIANT_ICONS[variantClass])}${label}</div>
+          <button class="rf-icon-btn rf-danger" data-variant-disable="${fieldPrefix}" title="${this._t("exception_remove_title")}">${icon("mdi:close")}</button>
+        </div>`
+      : "";
+
+    return `
+      <div class="rf-variant rf-variant-${variantClass}">
+        ${headHtml}
+        <div class="rf-variant-controls">
+          <label style="cursor:pointer;display:flex;align-items:center;gap:8px">
+            ${switchEl(`data-field="${fieldPrefix}|state" ${isOn ? "checked" : ""}`)}
+            ${isOn ? this._t("summary_on") : this._t("summary_off")}
+          </label>
+          ${
+            supportsBrightness
+              ? `<div class="rf-slider-row" style="${isOn ? "" : "opacity:0.4"}" title="${this._t("brightness_label")}">
+                  ${icon("mdi:brightness-6")}
+                  <input type="range" min="1" max="255" value="${brightness}" data-field="${fieldPrefix}|brightness" />
+                  <span class="rf-slider-val" data-brightness-val="${fieldPrefix}">${pct(brightness)} %</span>
+                </div>`
+              : "<span></span>"
+          }
+          ${
+            supportsColorTemp
+              ? `<div class="rf-slider-row" style="${isOn ? "" : "opacity:0.4"}" title="${this._t("color_temp_label")}">
+                  ${icon("mdi:thermometer")}
+                  <input type="range" min="2000" max="6500" step="100" value="${variant.color_temp_kelvin ?? 3000}" data-field="${fieldPrefix}|color_temp_kelvin" />
+                  <span class="rf-slider-val" data-kelvin-val="${fieldPrefix}">${variant.color_temp_kelvin ?? 3000} K</span>
+                </div>`
+              : "<span></span>"
+          }
         </div>
       </div>
     `;
   }
 
-  _renderVariantControls(deviceKey, device, period, variantKey, label, hasToggle, toggleText) {
-    const variant = device.behaviors[period][variantKey];
-    const supportsBrightness = !!device.supports_brightness;
-    const supportsColorTemp = !!device.supports_color_temp;
-    const fieldPrefix = `${deviceKey}|${period}|${variantKey}`;
-    // Missing/undefined `enabled` means "on" (e.g. "default" on older saved
-    // configs never had this field, and unlike weekend/away/conditions -
-    // which are always created with an explicit false - it should default
-    // to enabled rather than disabled).
-    const enabled = variant.enabled !== false;
-    const disabled = hasToggle && !enabled;
-    const variantClass = ["default", "weekend", "away"].includes(variantKey)
-      ? variantKey
-      : variantKey.startsWith("season:") ? "season" : "condition";
-    const variantIcon = icon(VARIANT_ICONS[variantClass]);
+  _variantClass(variantKey) {
+    if (["default", "weekend", "away"].includes(variantKey)) return variantKey;
+    return variantKey.startsWith("season:") ? "season" : "condition";
+  }
 
-    const toggleHtml = hasToggle
-      ? `<label class="rf-variant-title" style="cursor:pointer">
-          ${switchEl(`data-variant-toggle="${fieldPrefix}" ${enabled ? "checked" : ""}`)}
-          ${variantIcon}${toggleText || this._t("custom_setting_for", { label: label.toLowerCase() })}
-        </label>`
-      : `<div class="rf-variant-title">${variantIcon}${label}</div>`;
+  // Short text for what a variant does: "Off", "On · 60 % · 2700 K".
+  _variantText(device, variant) {
+    if (!variant) return "";
+    if (variant.state !== "on") return this._t("summary_off");
+    const parts = [this._t("summary_on")];
+    if (device.supports_brightness) parts.push(`${pct(variant.brightness ?? 255)} %`);
+    if (device.supports_color_temp && variant.color_temp_kelvin) parts.push(`${variant.color_temp_kelvin} K`);
+    return parts.join(" · ");
+  }
 
-    return `
-      <div class="rf-variant rf-variant-${variantClass}${disabled ? " rf-disabled" : ""}">
-        ${toggleHtml}
-        <div style="margin-top:6px${disabled ? ";pointer-events:none" : ""}">
-          <label style="cursor:pointer">
-            ${switchEl(`data-field="${fieldPrefix}|state" ${variant.state === "on" ? "checked" : ""} ${disabled ? "disabled" : ""}`)}
-            ${this._t("on_label")}
-          </label>
-          ${
-            supportsBrightness
-              ? `<div class="rf-slider-row">
-                  ${icon("mdi:brightness-6")} ${this._t("brightness_label")} <span data-brightness-val="${fieldPrefix}">${variant.brightness ?? 255}</span>
-                  <input type="range" min="1" max="255" value="${variant.brightness ?? 255}"
-                    data-field="${fieldPrefix}|brightness" ${disabled ? "disabled" : ""} />
-                </div>`
-              : ""
-          }
-          ${
-            supportsColorTemp
-              ? `<div class="rf-slider-row">
-                  ${icon("mdi:thermometer")} ${this._t("color_temp_label")} <span data-kelvin-val="${fieldPrefix}">${variant.color_temp_kelvin ?? 3000}</span>
-                  <input type="range" min="2000" max="6500" step="100" value="${variant.color_temp_kelvin ?? 3000}"
-                    data-field="${fieldPrefix}|color_temp_kelvin" ${disabled ? "disabled" : ""} />
-                </div>`
-              : ""
-          }
-        </div>
-      </div>
-    `;
+  // Every exception a device can have this period, in priority-display
+  // order: weekend, away, the room's conditions, then seasons.
+  _deviceExceptionKeys(room, device) {
+    const keys = [];
+    if (this._hasDayType()) keys.push({ key: "weekend", label: this._t("variant_weekend") });
+    if (this._hasHome()) keys.push({ key: "away", label: this._t("variant_away") });
+    this._conditionsForRoom(room).forEach((c) =>
+      keys.push({ key: c.id, label: c.name || this._t("condition_fallback_name") })
+    );
+    (this._config_data.seasons || []).forEach((season) => {
+      if ((device.seasons || {})[season.id] === "hide") return;
+      keys.push({ key: `season:${season.id}`, label: season.name || season.id });
+    });
+    return keys;
+  }
+
+  // One line under the device name: how it's controlled this period and
+  // what it does, plus a tag per exception that's set up.
+  _deviceSummaryHtml(room, device, period) {
+    const control = (device.control && device.control[period]) || { mode: "schedule" };
+    const behaviors = (device.behaviors && device.behaviors[period]) || {};
+    const modeIcons = { schedule: "mdi:calendar-clock-outline", motion: "mdi:motion-sensor", button: "mdi:gesture-tap-button" };
+    let main;
+    if (control.mode === "button") main = this._t("summary_manual");
+    else if (control.mode === "motion") main = `${this._t("summary_motion")} · ${this._variantText(device, behaviors.default)}`;
+    else main = this._variantText(device, behaviors.default);
+    const tags = this._deviceExceptionKeys(room, device)
+      .filter(({ key }) => behaviors[key] && behaviors[key].enabled)
+      .map(({ key, label }) => {
+        const cls = this._variantClass(key);
+        return `<span class="rf-tag rf-tag-${cls}" title="${label}: ${this._variantText(device, behaviors[key])}">${icon(VARIANT_ICONS[cls])}${label}</span>`;
+      });
+    Object.entries(device.seasons || {}).forEach(([seasonId, mode]) => {
+      const season = (this._config_data.seasons || []).find((x) => x.id === seasonId);
+      if (!season || !["only", "hide"].includes(mode)) return;
+      tags.push(`<span class="rf-tag rf-tag-season">${icon("mdi:calendar-star")}${this._t(mode === "only" ? "summary_only_season" : "summary_off_season", { name: season.name })}</span>`);
+    });
+    return `${icon(modeIcons[control.mode] || modeIcons.schedule)}<span>${main || "-"}</span>${tags.join("")}`;
   }
 
   _renderControlMode(deviceKey, device, period) {
@@ -6792,7 +7272,7 @@ class RoomFlowCard extends HTMLElement {
     const groupName = `rf-control-mode|${fieldPrefix}`;
 
     const modeOption = (value, iconName, label) => `
-      <label style="cursor:pointer;display:flex;align-items:center;gap:6px">
+      <label class="${control.mode === value ? "active" : ""}">
         <input type="radio" name="${groupName}" value="${value}" data-control-mode="${fieldPrefix}" ${
           control.mode === value ? "checked" : ""
         } />
@@ -6837,15 +7317,18 @@ class RoomFlowCard extends HTMLElement {
       `;
     }
 
+    const modeHelp = { schedule: "control_mode_schedule_help", motion: "control_mode_motion_help", button: "control_mode_button_help" };
     return `
-      <div class="rf-variant" style="margin-bottom:10px">
-        <div class="rf-variant-title">${icon("mdi:tune-variant")}${this._t("control_mode_label")}</div>
-        <div style="margin-top:6px;display:flex;flex-direction:column;gap:4px">
+      <div>
+        <div class="rf-sub-title">${this._t("control_mode_label")}</div>
+        <div class="rf-segment">
           ${modeOption("schedule", "mdi:calendar-clock-outline", this._t("control_mode_schedule"))}
           ${motionAvailable ? modeOption("motion", "mdi:motion-sensor", this._t("control_mode_motion")) : ""}
           ${modeOption("button", "mdi:gesture-tap-button", this._t("control_mode_button"))}
         </div>
-        ${!motionAvailable ? `<div class="rf-help" style="margin-top:4px">${this._t("no_motion_sensors_hint")}</div>` : ""}
+        <div class="rf-help">${this._t(modeHelp[control.mode] || modeHelp.schedule)}${
+          !motionAvailable ? ` ${this._t("no_motion_sensors_hint")}` : ""
+        }</div>
         ${motionSubHtml}
       </div>
     `;
@@ -6904,46 +7387,43 @@ class RoomFlowCard extends HTMLElement {
     `;
   }
 
+  // Device-wide away setting (every period at once) - same compact row
+  // as a variant, with its own enable switch in the header.
   _renderAwayDefault(deviceKey, device) {
     const away = device.away_default || { enabled: false, state: "off" };
-    const supportsBrightness = !!device.supports_brightness;
-    const supportsColorTemp = !!device.supports_color_temp;
-    const disabled = !away.enabled;
     const awayPrefix = `${deviceKey}|__away_default`;
-
+    const isOn = away.state === "on";
+    const brightness = away.brightness ?? 255;
+    const controls = away.enabled
+      ? `<div class="rf-variant-controls">
+          <label style="cursor:pointer;display:flex;align-items:center;gap:8px">
+            ${switchEl(`data-away-default-field="${deviceKey}|state" ${isOn ? "checked" : ""}`)}
+            ${isOn ? this._t("summary_on") : this._t("summary_off")}
+          </label>
+          ${device.supports_brightness
+            ? `<div class="rf-slider-row" style="${isOn ? "" : "opacity:0.4"}">
+                ${icon("mdi:brightness-6")}
+                <input type="range" min="1" max="255" value="${brightness}" data-away-default-field="${deviceKey}|brightness" />
+                <span class="rf-slider-val" data-brightness-val="${awayPrefix}">${pct(brightness)} %</span>
+              </div>`
+            : "<span></span>"}
+          ${device.supports_color_temp
+            ? `<div class="rf-slider-row" style="${isOn ? "" : "opacity:0.4"}">
+                ${icon("mdi:thermometer")}
+                <input type="range" min="2000" max="6500" step="100" value="${away.color_temp_kelvin ?? 3000}" data-away-default-field="${deviceKey}|color_temp_kelvin" />
+                <span class="rf-slider-val" data-kelvin-val="${awayPrefix}">${away.color_temp_kelvin ?? 3000} K</span>
+              </div>`
+            : "<span></span>"}
+        </div>`
+      : "";
     return `
-      <div class="rf-variant rf-variant-away${disabled ? " rf-disabled" : ""}" style="margin-top:8px">
-        <label class="rf-variant-title" style="cursor:pointer">
+      <div class="rf-variant rf-variant-away">
+        <label class="rf-variant-title" style="cursor:pointer;gap:8px">
           ${switchEl(`data-away-default-enabled="${deviceKey}" ${away.enabled ? "checked" : ""}`)}
           ${icon(VARIANT_ICONS.away)}${this._t("away_default_label")}
         </label>
-        <div style="font-size:0.85em;opacity:0.75;margin-top:2px">${this._t("away_default_help")}</div>
-        <div style="margin-top:6px${disabled ? ";pointer-events:none" : ""}">
-          <label style="cursor:pointer">
-            ${switchEl(`data-away-default-field="${deviceKey}|state" ${away.state === "on" ? "checked" : ""} ${
-              disabled ? "disabled" : ""
-            }`)}
-            ${this._t("on_label")}
-          </label>
-          ${
-            supportsBrightness
-              ? `<div class="rf-slider-row">
-                  ${icon("mdi:brightness-6")} ${this._t("brightness_label")} <span data-brightness-val="${awayPrefix}">${away.brightness ?? 255}</span>
-                  <input type="range" min="1" max="255" value="${away.brightness ?? 255}"
-                    data-away-default-field="${deviceKey}|brightness" ${disabled ? "disabled" : ""} />
-                </div>`
-              : ""
-          }
-          ${
-            supportsColorTemp
-              ? `<div class="rf-slider-row">
-                  ${icon("mdi:thermometer")} ${this._t("color_temp_label")} <span data-kelvin-val="${awayPrefix}">${away.color_temp_kelvin ?? 3000}</span>
-                  <input type="range" min="2000" max="6500" step="100" value="${away.color_temp_kelvin ?? 3000}"
-                    data-away-default-field="${deviceKey}|color_temp_kelvin" ${disabled ? "disabled" : ""} />
-                </div>`
-              : ""
-          }
-        </div>
+        <div class="rf-help">${this._t("away_default_help")}</div>
+        ${controls}
       </div>
     `;
   }
@@ -6951,89 +7431,93 @@ class RoomFlowCard extends HTMLElement {
   _renderDevice(room, device) {
     const deviceKey = `${room.id}:${device.entity_id}`;
     const isUnassigned = device.entity_id.startsWith("unassigned.");
-    // Undefined (never toggled) defaults to open, matching the old
-    // always-expanded behavior so nothing looks like it "disappeared" for
-    // existing users after this became collapsible.
-    const isOpen = this._openDevices[deviceKey] !== false;
+    // Collapsed by default: the header's summary line says what the device
+    // does this period, so a room reads at a glance. Open to edit.
+    const isOpen = this._openDevices[deviceKey] === true;
+    const periods = this._roomPeriods(room);
+    const activePeriod =
+      this._activeRoomPeriod[room.id] || this._activeTab[deviceKey] || (periods[0] && periods[0].id);
 
     let bodyHtml = "";
-    if (isOpen) {
-      const periods = this._roomPeriods(room);
-      const activePeriod = this._activeTab[deviceKey] || (periods[0] && periods[0].id);
+    if (isOpen && activePeriod && device.behaviors && device.behaviors[activePeriod]) {
+      const behaviors = device.behaviors[activePeriod];
+      const periodName = (periods.find((p) => p.id === activePeriod) || {}).name || activePeriod;
+      const control = (device.control && device.control[activePeriod]) || { mode: "schedule" };
 
-      const tabsHtml = periods
-        .map(
-          (p) => `
-        <button data-tab="${deviceKey}|${p.id}" class="rf-chip${p.id === activePeriod ? " active" : ""}">
-          ${icon(periodIcon(p.id))}${p.name}
-        </button>`
-        )
-        .join("");
-
-      let controlsHtml = this._renderControlMode(deviceKey, device, activePeriod);
-      controlsHtml += this._renderVariantControls(
-        deviceKey, device, activePeriod, "default", this._t("variant_default"), false
-      );
-      if (this._hasDayType()) {
-        controlsHtml += this._renderVariantControls(deviceKey, device, activePeriod, "weekend", this._t("variant_weekend"), true);
-      }
-      if (this._hasHome()) {
-        controlsHtml += this._renderVariantControls(deviceKey, device, activePeriod, "away", this._t("variant_away"), true);
-      }
-      // A season's own target for this period (e.g. warmer and dimmer
-      // during Jul), used instead of the normal one while the season is
-      // on - see _pick_behavior's season tier. Not offered for a season
-      // the device is switched off during anyway.
-      (this._config_data.seasons || []).forEach((season) => {
-        if ((device.seasons || {})[season.id] === "hide") return;
-        const key = `season:${season.id}`;
-        if (!device.behaviors[activePeriod][key]) {
-          device.behaviors[activePeriod][key] = emptyVariant(device.behaviors[activePeriod].default, true);
-        }
-        controlsHtml += this._renderVariantControls(
-          deviceKey, device, activePeriod, key, season.name || season.id, true,
-          this._t("season_variant_toggle", { name: season.name || season.id })
-        );
+      // Every possible exception gets a (disabled) variant up front, so
+      // the "+" chips below always have something to switch on.
+      const exceptions = this._deviceExceptionKeys(room, device);
+      exceptions.forEach(({ key }) => {
+        if (!behaviors[key]) behaviors[key] = emptyVariant(behaviors.default, true);
       });
-      this._conditionsForRoom(room).forEach((cond) => {
-        // Lazily initialize this condition's variant so conditions added
-        // mid-session don't need a reload to become editable per device.
-        // Covers the room's own conditions plus any inherited from its
-        // floor/the whole house (see _conditionsForRoom) - a device needs
-        // an editable variant for every tier that could actually win here.
-        if (!device.behaviors[activePeriod][cond.id]) {
-          device.behaviors[activePeriod][cond.id] = emptyVariant(device.behaviors[activePeriod].default, true);
-        }
-        controlsHtml += this._renderVariantControls(
-          deviceKey, device, activePeriod, cond.id, cond.name || this._t("condition_fallback_name"), true
-        );
-      });
+      const enabled = exceptions.filter(({ key }) => behaviors[key].enabled);
+      const available = exceptions.filter(({ key }) => !behaviors[key].enabled);
 
+      const normalHtml =
+        control.mode === "button"
+          ? `<div class="rf-help" style="margin-top:0">${this._t("normal_manual_help")}</div>`
+          : this._renderVariantControls(deviceKey, device, activePeriod, "default", this._t("variant_default"), false);
+
+      const exceptionsHtml = `
+        ${enabled
+          .map(({ key, label }) =>
+            this._renderVariantControls(deviceKey, device, activePeriod, key, label, true)
+          )
+          .join("")}
+        ${available.length
+          ? `<div class="rf-add-chips" style="${enabled.length ? "margin-top:10px" : ""}">
+              ${enabled.length ? "" : `<span class="rf-help" style="margin:0 4px 0 0">${this._t("exceptions_none")}</span>`}
+              ${available
+                .map(
+                  ({ key, label }) => `<button class="rf-add-chip" data-variant-enable="${deviceKey}|${activePeriod}|${key}">
+                    ${icon("mdi:plus")}${label}</button>`
+                )
+                .join("")}
+            </div>`
+          : enabled.length ? "" : `<div class="rf-help" style="margin-top:0">${this._t("exceptions_unavailable")}</div>`}`;
+
+      let transitionHtml = "";
       if (device.type === "light") {
         const deviceTransition = device.transitions ? device.transitions[activePeriod] : null;
         const globalDefault = this._config_data.default_transitions
           ? this._config_data.default_transitions[activePeriod] ?? 0
           : 0;
-        controlsHtml += `
-          <div style="margin-top:10px;font-size:0.9em;display:flex;align-items:center;gap:6px">
+        transitionHtml = `
+          <div style="font-size:0.9em;display:flex;align-items:center;gap:8px">
             ${icon("mdi:transition")}
             ${this._t("transition_time_label", { s: globalDefault })}
-            ${textField(`type="number" min="0" step="0.5" placeholder="${globalDefault}" value="${deviceTransition !== null && deviceTransition !== undefined ? deviceTransition : ""}" data-transition="${deviceKey}|${activePeriod}" style="width:70px"`)}
-          </div>
-        `;
+            <input type="number" min="0" step="0.5" placeholder="${globalDefault}" value="${deviceTransition !== null && deviceTransition !== undefined ? deviceTransition : ""}" data-transition="${deviceKey}|${activePeriod}" style="width:80px" />
+          </div>`;
       }
 
-      const awayDefaultHtml = this._hasHome() ? this._renderAwayDefault(deviceKey, device) : "";
-      const deviceButtonsHtml = this._renderDeviceButtons(deviceKey, device);
-      const deviceSeasonsHtml = this._renderDeviceSeasons(deviceKey, device);
+      const moreOpen = !!(this._openDeviceMore || {})[deviceKey];
+      const moreHtml = moreOpen
+        ? `<div style="display:flex;flex-direction:column;gap:10px">
+            ${transitionHtml}
+            ${this._hasHome() ? this._renderAwayDefault(deviceKey, device) : ""}
+            ${this._renderDeviceSeasons(deviceKey, device)}
+            ${this._renderDeviceButtons(deviceKey, device)}
+          </div>`
+        : "";
 
       bodyHtml = `
         <div class="rf-device-body">
-          <div class="rf-chip-row">${tabsHtml}</div>
-          ${deviceSeasonsHtml}
-          ${deviceButtonsHtml}
-          ${awayDefaultHtml}
-          <div style="margin-top:8px">${controlsHtml}</div>
+          ${this._renderControlMode(deviceKey, device, activePeriod)}
+          <div>
+            <div class="rf-sub-title">${this._t("normal_label", { period: periodName })}</div>
+            ${normalHtml}
+          </div>
+          <div>
+            <div class="rf-sub-title">${this._t("exceptions_label")}</div>
+            <div class="rf-help" style="margin:-2px 0 8px">${this._t("exceptions_help")}</div>
+            ${exceptionsHtml}
+          </div>
+          <div class="rf-more">
+            <button class="rf-btn rf-btn-flat" style="padding-left:0" data-device-more="${deviceKey}">
+              ${icon(moreOpen ? "mdi:chevron-up" : "mdi:chevron-down")}${this._t("device_more")}
+            </button>
+            ${moreHtml}
+          </div>
         </div>
       `;
     }
@@ -7056,14 +7540,18 @@ class RoomFlowCard extends HTMLElement {
     return `
       <div class="rf-device${isOpen ? " rf-open" : ""}">
         <div class="rf-device-header" data-device-toggle="${deviceKey}">
-          <div class="rf-device-name">
-            ${icon(this._deviceHeaderIcon(device), "", "rf-device-icon")}
-            <span class="rf-device-text">${device.name}</span>
-            <small>${isUnassigned ? this._t("assign_entity_unassigned_label") : `(${device.entity_id})`}</small>
-            <span class="rf-badge ${this._liveStatusClass(device)}" data-live-status="${deviceKey}">${this._liveStatusText(device)}</span>
+          <div class="rf-device-main">
+            <div class="rf-device-avatar ${this._liveStatusClass(device)}" data-live-avatar="${deviceKey}">${icon(this._deviceHeaderIcon(device))}</div>
+            <div class="rf-device-titles">
+              <span class="rf-device-text" title="${device.entity_id}">${device.name}</span>
+              <div class="rf-device-summary">
+                ${isUnassigned ? this._t("assign_entity_unassigned_label") : activePeriod ? this._deviceSummaryHtml(room, device, activePeriod) : ""}
+              </div>
+            </div>
           </div>
           <div style="display:flex;align-items:center;gap:2px;flex:none">
-            <button class="rf-icon-btn rf-danger" data-remove-device="${room.id}|${device.entity_id}">${icon("mdi:delete-outline")}</button>
+            <span class="rf-badge ${this._liveStatusClass(device)}" data-live-status="${deviceKey}">${this._liveStatusText(device)}</span>
+            <button class="rf-icon-btn rf-danger" data-remove-device="${room.id}|${device.entity_id}" title="${this._t("remove_device_title")}">${icon("mdi:delete-outline")}</button>
             ${icon(isOpen ? "mdi:chevron-up" : "mdi:chevron-down", "", "rf-caret")}
           </div>
         </div>

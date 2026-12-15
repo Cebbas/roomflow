@@ -34,6 +34,7 @@ from .const import (
     SIGNAL_RECOMPUTE,
     infer_schedules,
 )
+from .devices import async_get_roomflow_device
 
 # Nice icons for the 5 built-in default periods (their id *is* the literal
 # name below); any user-added period id not in this dict gets the generic
@@ -83,7 +84,7 @@ async def async_setup_entry(
         for schedule in schedules:
             if not any(key[0] == schedule["id"] for key in existing):
                 continue
-            device = device_registry.async_get_device(identifiers={(DOMAIN, f"schedule_{schedule['id']}")})
+            device = async_get_roomflow_device(hass, f"schedule_{schedule['id']}")
             if device:
                 device_registry.async_update_device(device.id, name=schedule.get("name"))
 

@@ -39,8 +39,38 @@ async def ws_get_config(hass: HomeAssistant, connection, msg):
 @websocket_api.require_admin
 @websocket_api.async_response
 async def ws_save_config(hass: HomeAssistant, connection, msg):
-    hass.data[DOMAIN]["config"] = msg["config"]
-    await hass.data[DOMAIN]["store"].async_save(msg["config"])
+    await _store_and_apply(hass, msg["config"])
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/save_motion_sensor",
+        vol.Required("motion_sensor"): vol.Schema({vol.Required("id"): str}, extra=vol.ALLOW_EXTRA),
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_save_motion_sensor(hass: HomeAssistant, connection, msg):
+    """Replace (or add) one motion-sensor definition by id, leaving the rest
+    of the config untouched - a small alternative to save_config, which
+    always sends the whole thing."""
+    definition = msg["motion_sensor"]
+    config = dict(hass.data[DOMAIN]["config"])
+    definitions = list(config.get("motion_sensors", []))
+    index = next((i for i, d in enumerate(definitions) if d.get("id") == definition["id"]), None)
+    if index is None:
+        definitions.append(definition)
+    else:
+        definitions[index] = definition
+    config["motion_sensors"] = definitions
+    await _store_and_apply(hass, config)
+    connection.send_result(msg["id"], {"ok": True, "created": index is None})
+
+
+async def _store_and_apply(hass: HomeAssistant, config: dict) -> None:
+    hass.data[DOMAIN]["config"] = config
+    await hass.data[DOMAIN]["store"].async_save(config)
 
     # Refresh button/motion/time-source listeners and the device name/area
     # so newly added/removed/changed settings take effect immediately -
@@ -65,7 +95,6 @@ async def ws_save_config(hass: HomeAssistant, connection, msg):
     apply_fn = hass.data[DOMAIN].get("apply_fn")
     if apply_fn:
         await apply_fn()
-    connection.send_result(msg["id"], {"ok": True})
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/apply_now"})
@@ -336,6 +365,7 @@ async def ws_clear_forced_period(hass: HomeAssistant, connection, msg):
 def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_get_config)
     websocket_api.async_register_command(hass, ws_save_config)
+    websocket_api.async_register_command(hass, ws_save_motion_sensor)
     websocket_api.async_register_command(hass, ws_apply_now)
     websocket_api.async_register_command(hass, ws_apply_room)
     websocket_api.async_register_command(hass, ws_list_areas)

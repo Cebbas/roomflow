@@ -94,6 +94,7 @@ from .const import (
     infer_day_type_mode,
     infer_home_mode,
 )
+from .devices import async_get_roomflow_device
 from .logs import async_load_logs, log_button_press, log_device_change, log_period_change
 from .thresholds import NumericConditionTracker, OPERATOR_RISE, async_seed_from_recorder, is_numeric_condition
 # websocket_api is imported lazily inside async_setup_entry (below), not
@@ -2540,7 +2541,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     def _refresh_device_registration() -> None:
         cfg = hass.data[DOMAIN]["config"]
         device_registry = dr.async_get(hass)
-        device = device_registry.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+        device = async_get_roomflow_device(hass, entry.entry_id)
         if device:
             device_registry.async_update_device(
                 device.id,

@@ -33,6 +33,7 @@ from .const import (
     SIGNAL_RECOMPUTE,
     infer_schedules,
 )
+from .devices import async_get_roomflow_device
 
 
 async def _async_remove_entity_and_its_device(hass: HomeAssistant, entity, identifier: str) -> None:
@@ -45,7 +46,7 @@ async def _async_remove_entity_and_its_device(hass: HomeAssistant, entity, ident
     testing, cluttering Settings -> Devices). Awaits the entity's removal
     first so the device lookup below doesn't race it."""
     await entity.async_remove(force_remove=True)
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, identifier)})
+    device = async_get_roomflow_device(hass, identifier)
     if device:
         dr.async_get(hass).async_remove_device(device.id)
 
@@ -121,7 +122,7 @@ async def async_setup_entry(
         for room in rooms:
             if room["id"] not in existing:
                 continue
-            device = device_registry.async_get_device(identifiers={(DOMAIN, f"room_{room['id']}")})
+            device = async_get_roomflow_device(hass, f"room_{room['id']}")
             if device:
                 device_registry.async_update_device(
                     device.id, area_id=room.get("area_id"), name=room.get("name")
@@ -166,7 +167,7 @@ async def async_setup_entry(
         for floor in floors:
             if floor.floor_id not in existing:
                 continue
-            device = device_registry.async_get_device(identifiers={(DOMAIN, f"floor_{floor.floor_id}")})
+            device = async_get_roomflow_device(hass, f"floor_{floor.floor_id}")
             if device:
                 device_registry.async_update_device(device.id, name=floor.name)
 

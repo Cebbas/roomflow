@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.0.75 - 2026-12-15
+
+- **New websocket command `roomflow/save_motion_sensor`** replaces (or
+  adds) one motion definition by id without sending the whole config.
+- **Device lookups no longer use the deprecated
+  `async_get_device(identifiers=...)`** (stops working in Home Assistant
+  2027.8); they use the per-config-entry lookup where it exists and fall
+  back on older Home Assistant versions.
+
 ## 0.0.74 - 2026-12-15
 
 - **Fix: the Plejd watchdog no longer turns off a lit light.** Its

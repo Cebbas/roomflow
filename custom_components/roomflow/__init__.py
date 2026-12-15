@@ -2622,16 +2622,32 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
-# Probed unconditionally every tick, regardless of its current state -
-# Plejd's own async_turn_off() always issues the underlying mesh write
-# rather than short-circuiting a same-state call, so this is a real
-# round-trip test, not a no-op - see PlejdLight.async_turn_off in
-# custom_components/plejd/light.py. Picked for being normally off and
-# out of the way (a WC ceiling light) rather than for any RoomFlow
-# relevance; swap it if it's ever removed/renamed.
+# The probe is a real "turn_off" mesh write - Plejd's async_turn_off()
+# always sends it rather than short-circuiting a same-state call, so it's a
+# true round-trip test. That also means it must only ever target a light
+# that is already off: probing a fixed entity unconditionally turned the
+# Toa ceiling light off mid-shower every 15 minutes (found live
+# 2026-12-15). The preferred entity is tried first; otherwise any other
+# Plejd light that is currently off. With every Plejd light on, the tick
+# is skipped.
 PLEJD_WATCHDOG_PROBE_ENTITY = "light.toa_takbelysning"
 PLEJD_WATCHDOG_INTERVAL = timedelta(minutes=15)
 PLEJD_WATCHDOG_PROBE_TIMEOUT = timedelta(seconds=8)
+
+
+def _plejd_probe_entity(hass: HomeAssistant, entry_id: str) -> str | None:
+    """A Plejd light that is off right now (preferred entity first), or
+    None when there is none - see PLEJD_WATCHDOG_PROBE_ENTITY."""
+    candidates = [PLEJD_WATCHDOG_PROBE_ENTITY] + sorted(
+        e.entity_id
+        for e in er.async_entries_for_config_entry(er.async_get(hass), entry_id)
+        if e.domain == "light" and e.entity_id != PLEJD_WATCHDOG_PROBE_ENTITY
+    )
+    for entity_id in candidates:
+        state = hass.states.get(entity_id)
+        if state is not None and state.state == "off":
+            return entity_id
+    return None
 
 
 def _setup_plejd_watchdog(hass: HomeAssistant):
@@ -2653,7 +2669,8 @@ def _setup_plejd_watchdog(hass: HomeAssistant):
         if not entries:
             return
         entry = entries[0]
-        if hass.states.get(PLEJD_WATCHDOG_PROBE_ENTITY) is None:
+        probe = _plejd_probe_entity(hass, entry.entry_id)
+        if probe is None:
             return
 
         try:
@@ -2661,7 +2678,7 @@ def _setup_plejd_watchdog(hass: HomeAssistant):
                 await hass.services.async_call(
                     "light",
                     "turn_off",
-                    {"entity_id": PLEJD_WATCHDOG_PROBE_ENTITY},
+                    {"entity_id": probe},
                     blocking=True,
                 )
         except (TimeoutError, asyncio.TimeoutError):

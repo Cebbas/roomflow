@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.0.74 - 2026-12-15
+
+- **Fix: the Plejd watchdog no longer turns off a lit light.** Its
+  15-minute probe sent `turn_off` to `light.toa_takbelysning` whether it
+  was on or not, so the Toa ceiling light went dark every 15 minutes
+  while in use. The probe now only targets a Plejd light that is already
+  off (the Toa ceiling light first, else any other), and skips the tick
+  when every Plejd light is on.
+
 ## 0.0.73 - 2026-12-15
 
 - **Motion definitions get a "rises over its average" trigger**

@@ -105,6 +105,9 @@ from .thresholds import NumericConditionTracker, OPERATOR_RISE, async_seed_from_
 
 _LOGGER = logging.getLogger(__name__)
 
+# How long after (re)start a period waits for its sensors - see _natural_period.
+STARTUP_GRACE = timedelta(minutes=3)
+
 # _resolve_status_text's three fixed (non-user-named) outcomes, as
 # sentinels rather than literal English words - it has no access to the
 # viewer's language, unlike the frontend (see detectLang/STRINGS in
@@ -482,13 +485,27 @@ def _active_room_conditions(hass: HomeAssistant, room: dict, cfg: dict) -> list[
     condition - mirroring the old per-room/per-floor/per-house scene
     cascade this replaces (room's own scene beats the floor's, which
     beats the house's)."""
+    floor_active = _active_floor_conditions(hass, cfg, _room_floor_id(hass, room))
+    house_active = _active_house_conditions(hass, cfg)
+    # A room condition named like an active floor/house one (e.g. the
+    # room's own "Natt" while the house's "Natt" is on) counts as active
+    # too, so turning a condition on for the whole house also applies each
+    # room's own settings for it - not only those stored on the house
+    # condition itself.
+    wider = {
+        (condition.get("name") or "").strip().casefold()
+        for condition in (cfg.get("house_conditions") or []) + (cfg.get("floor_conditions") or [])
+        if condition["id"] in floor_active or condition["id"] in house_active
+    }
+    wider.discard("")
     active = [
         condition["id"]
         for condition in room.get("custom_conditions", [])
         if _condition_active(hass, condition)
+        or (condition.get("name") or "").strip().casefold() in wider
     ]
-    active.extend(_active_floor_conditions(hass, cfg, _room_floor_id(hass, room)))
-    active.extend(_active_house_conditions(hass, cfg))
+    active.extend(floor_active)
+    active.extend(house_active)
     return active
 
 
@@ -916,6 +933,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         held_store.async_delay_save(lambda: snapshot, 2)
     hass.data[DOMAIN].setdefault("last_logged_period", {})
     hass.data[DOMAIN].setdefault("last_applied_signature", {})
+    hass.data[DOMAIN].setdefault("last_winning_condition", {})
+    # See _natural_period: right after (re)start, a period whose sensors
+    # haven't reported yet is left unresolved instead of guessed.
+    hass.data[DOMAIN]["startup_grace_until"] = dt_util.utcnow() + STARTUP_GRACE
     await async_load_logs(hass)
 
     # Register websocket commands only once
@@ -946,6 +967,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         forced period."""
         cfg = hass.data[DOMAIN]["config"]
         periods = periods_for_schedule(cfg, schedule_id)  # already priority-ordered (top = highest)
+        if dt_util.utcnow() < hass.data[DOMAIN]["startup_grace_until"] and _period_inputs_missing(periods):
+            # Just after a restart a sensor a period depends on (e.g. the
+            # illuminance sensor Kväll/Dag need) may not have reported yet:
+            # resolving now would fall through to a lower period (seen
+            # live: Morgon for a few seconds after every restart in the
+            # evening, switching morning lights on). Resolve nothing until
+            # it's there - a state change or the grace timer re-applies.
+            return None
         is_weekend = _get_day_type() == "weekend"
         home_state = _get_home_state()
         now_time = dt_util.now().time()
@@ -959,6 +988,25 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             ):
                 return period["id"]
         return None
+
+    def _period_inputs_missing(periods: list[dict]) -> bool:
+        entity_ids = {
+            condition.get("entity_id")
+            for period in periods
+            for group in period.get("condition_groups", []) or []
+            for condition in group.get("conditions", []) or []
+            if condition.get("type") in (CONDITION_TYPE_NUMERIC, CONDITION_TYPE_STATE)
+        }
+        cfg = hass.data[DOMAIN]["config"]
+        for key in (CONF_HOME_SENSOR, CONF_DAY_TYPE_SENSOR):
+            entity_ids.add(cfg.get(key))
+        entity_ids.discard(None)
+        entity_ids.discard("")
+        for entity_id in entity_ids:
+            state = hass.states.get(entity_id)
+            if state is None or state.state in ("unavailable", "unknown"):
+                return True
+        return False
 
     def _get_day_type() -> str:
         cfg = hass.data[DOMAIN]["config"]
@@ -1096,6 +1144,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entity_id = device["entity_id"]
         signature_key = f"{room['id']}:{entity_id}"
         held = hass.data[DOMAIN]["condition_held"]
+        condition_took_over = False
         if _device_season_blocked(hass, device, hass.data[DOMAIN]["config"]):
             # Out of season (or hidden by an active one) - kept off
             # regardless of period, control mode, condition or away state.
@@ -1109,6 +1158,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 return
             behaviors = _normalize_behaviors(raw_behaviors)
             control = _control_mode(device, period)
+            # The condition (if any) whose variant decides this device now -
+            # when a condition newly takes over (e.g. Natt switched on) its
+            # target is applied even if it matches what was last applied,
+            # so a light switched on by hand meanwhile still turns off.
+            winner_id = next(
+                (cid for cid in active_condition_ids if (behaviors.get(cid) or {}).get("enabled")), None
+            )
+            last_winners = hass.data[DOMAIN]["last_winning_condition"]
+            # Only a change seen since startup counts: right after a restart
+            # the previous winner is unknown, and an already-active
+            # condition mustn't undo what people did by hand before it.
+            condition_took_over = (
+                winner_id is not None
+                and signature_key in last_winners
+                and last_winners[signature_key] != winner_id
+            )
+            last_winners[signature_key] = winner_id
             behavior = _pick_behavior(
                 behaviors,
                 active_condition_ids,
@@ -1145,7 +1211,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
         target_signature = _behavior_signature(behavior)
 
-        if respect_manual_override:
+        if respect_manual_override and not condition_took_over:
             # Ambient ticks (time/day-type/home-state/sun polling) re-resolve
             # and would otherwise re-issue the exact same service call every
             # time they fire, overwriting anything a person just did by hand.
@@ -1162,6 +1228,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if transition is None:
             transition = default_transitions.get(period)
 
+        _stop_hold_dim(signature_key)
         applied = await _apply_device(room, device, behavior, transition, schedule_id, period, source)
         if applied:
             hass.data[DOMAIN]["last_applied_signature"][signature_key] = target_signature
@@ -1618,6 +1685,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             outcome="ran" if attachments else "no_attachments",
             detail=str(len(attachments)) if attachments else None,
         )
+
+    def _stop_hold_dim(key: str) -> None:
+        """Stop a running (or pending) hold-to-dim ramp - when RoomFlow itself
+        sets the device (a condition or period change), so a ramp still in
+        progress can't switch it straight back on."""
+        for store in ("hold_dim_timers", "hold_dim_pending"):
+            cancel = hass.data[DOMAIN][store].pop(key, None)
+            if cancel:
+                cancel()
 
     def _start_hold_dim(room: dict, device: dict) -> None:
         if _device_domain(device) != "light":
@@ -2553,6 +2629,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     # Apply immediately on start/reload so the current state takes effect
     await apply_current_period()
+
+    async def _startup_grace_over(_now) -> None:
+        # Whatever the sensors say by now is what counts, even a sensor
+        # that's still unavailable (fail closed as usual).
+        await apply_current_period()
+        async_dispatcher_send(hass, SIGNAL_RECOMPUTE)
+
+    entry.async_on_unload(async_call_later(hass, STARTUP_GRACE.total_seconds() + 1, _startup_grace_over))
 
     # Serve the card straight from this component's own www/ folder, so
     # installing/copying just this one folder is enough for the sidebar

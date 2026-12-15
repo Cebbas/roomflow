@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 0.0.77 - 2026-12-15
+
+- **A house/floor condition also activates the rooms' conditions with the
+  same name.** Turning on the house's "Natt" now applies every room's own
+  "Natt" settings too, not only those stored on the house condition.
+- **A condition that takes over is applied even over a manual change.**
+  A light switched on with its button before Natt was turned on now
+  turns off when Natt starts. Buttons keep working as usual afterwards.
+- **Fix: no "Morgon" for a few seconds after a restart.** For up to
+  3 minutes after (re)start, a schedule whose period sensors (e.g. the
+  illuminance sensor) haven't reported yet is left unresolved instead of
+  falling through to a lower period and switching its lights.
+- **Fix: a running hold-to-dim ramp no longer switches a light back on**
+  right after a condition or period change turned it off.
+
 ## 0.0.76 - 2026-12-15
 
 - **Fix: the room menu scrolls again on phones.** The row of room chips

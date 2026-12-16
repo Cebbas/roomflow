@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.0.79 - 2026-12-16
+
+- **A light switched on with a button follows motion.** In a period
+  where the light is motion-controlled with "turn off on no motion", a
+  button toggle (or dim step) that switches it on no longer locks it on
+  by hand: it dims and turns off when the room empties and comes back up
+  on motion, like a light motion switched on itself. If nobody is moving
+  when the button is pressed, the off countdown starts right away.
+
 ## 0.0.78 - 2026-12-16
 
 - **Fix: motion no longer switches on a light that was off.** A light set

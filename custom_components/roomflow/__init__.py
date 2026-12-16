@@ -1456,6 +1456,34 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         schedule_id = room.get("schedule_id") or DEFAULT_SCHEDULE_ID
         pct = round(new_brightness / 255 * 100)
         _log_device_action(room, device, f"on {pct}%", schedule_id, _get_period(schedule_id), source)
+        _follow_motion_after_button(room, device)
+
+    def _follow_motion_after_button(room: dict, device: dict) -> None:
+        """A light a button switched on (or dimmed) during a period where it
+        is motion-controlled with "turn off on no motion" keeps following
+        the motion sensor instead of being locked on by hand: it dims and
+        turns off when the room empties and comes back up on motion, like
+        a light motion turned on itself. If nobody is moving right now the
+        off countdown starts at once."""
+        schedule_id = room.get("schedule_id") or DEFAULT_SCHEDULE_ID
+        period = _get_period(schedule_id)
+        if period is None:
+            return
+        control = _control_mode(device, period)
+        definition_id = control.get("motion_sensor_id")
+        if control["mode"] != "motion" or not control["motion_off"] or not definition_id:
+            return
+        key = _motion_key(room["id"], device["entity_id"])
+        hass.data[DOMAIN]["motion_manual_override"].pop(key, None)
+        if hass.data[DOMAIN]["motion_active_state"].get(definition_id):
+            return  # the countdown starts when motion stops
+        if key in hass.data[DOMAIN]["condition_pinned"]:
+            return
+        definition = next(
+            (m for m in hass.data[DOMAIN]["config"].get("motion_sensors", []) if m.get("id") == definition_id), None
+        )
+        if definition:
+            _schedule_motion_off(room["id"], device, definition, period)
 
     async def _turn_off_room(room: dict) -> None:
         schedule_id = room.get("schedule_id") or DEFAULT_SCHEDULE_ID
@@ -1494,6 +1522,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 await _apply_device(
                     room, device, behavior or {"state": "on"}, transition, dev_schedule_id, period, "button_toggle"
                 )
+                _follow_motion_after_button(room, device)
                 continue
             try:
                 await hass.services.async_call(
@@ -1515,6 +1544,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if turn_on:
             behavior, schedule_id, period, transition = _resolve_manual_on_behavior(room, device)
             await _apply_device(room, device, behavior or {"state": "on"}, transition, schedule_id, period, source)
+            _follow_motion_after_button(room, device)
             return
         try:
             await hass.services.async_call(

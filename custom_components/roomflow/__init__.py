@@ -1382,6 +1382,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     def _motion_key(room_id: str, entity_id: str) -> str:
         return f"{room_id}:{entity_id}"
 
+    def _device_is_on(device: dict) -> bool:
+        state = hass.states.get(device["entity_id"])
+        return state is not None and state.state == "on"
+
     def _cancel_motion_timer(key: str) -> None:
         entry = hass.data[DOMAIN]["motion_off_timers"].pop(key, None)
         if entry:
@@ -2194,6 +2198,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             )
             if not current_device:
                 return
+            if not _device_is_on(current_device):
+                return  # already off (e.g. switched off by hand) - nothing to warn about or turn off
             if warn_enabled:
                 await _dim_device_for_warning(current_room, current_device, warn_brightness)
                 cancel = async_call_later(hass, warn_minutes * 60, _after_warn)
@@ -2326,6 +2332,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                     if key not in hass.data[DOMAIN]["motion_off_timers"]:
                         continue
                     _cancel_motion_timer(key)
+                    if not _device_is_on(device):
+                        # Switched off meanwhile (by hand, or never on) -
+                        # motion only restores what it was counting down.
+                        continue
                     await _apply_motion_device_on(room, device, source="motion_restored")
             else:
                 for device in _motion_off_devices(room, period, definition_id):
@@ -2334,6 +2344,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                         continue
                     if key in hass.data[DOMAIN]["condition_pinned"]:
                         # Held by an active condition - no countdown.
+                        continue
+                    if not _device_is_on(device):
+                        # Nothing to time out. Counting down anyway made an
+                        # already-off light look "mid-countdown", so the
+                        # next motion "restored" it to on (seen live: the
+                        # Toa ceiling light, motion_off only in the morning,
+                        # switched on by every motion after the first).
+                        _cancel_motion_timer(key)
                         continue
                     _schedule_motion_off(room["id"], device, definition, period)
 

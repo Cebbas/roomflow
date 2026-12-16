@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.0.78 - 2026-12-16
+
+- **Fix: motion no longer switches on a light that was off.** A light set
+  to only turn *off* with motion (e.g. the Toa ceiling light in the
+  morning) got an off countdown even while already off, so the next
+  motion "restored" it to on, and the warning dimmed it on at 10 %. Off
+  countdowns now only start for lights that are on, motion only restores
+  a light that's still on, and the warning skips a light that's off.
+
 ## 0.0.77 - 2026-12-15
 
 - **A house/floor condition also activates the rooms' conditions with the

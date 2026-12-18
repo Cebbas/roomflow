@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.0.80 - 2026-12-18
+
+- **New websocket command `roomflow/save_room`** replaces one existing
+  room by id without sending the whole config.
+
 ## 0.0.79 - 2026-12-16
 
 - **A light switched on with a button follows motion.** In a period

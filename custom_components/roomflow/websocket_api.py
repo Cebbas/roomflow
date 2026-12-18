@@ -68,6 +68,31 @@ async def ws_save_motion_sensor(hass: HomeAssistant, connection, msg):
     connection.send_result(msg["id"], {"ok": True, "created": index is None})
 
 
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/save_room",
+        vol.Required("room"): vol.Schema({vol.Required("id"): str}, extra=vol.ALLOW_EXTRA),
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_save_room(hass: HomeAssistant, connection, msg):
+    """Replace one existing room by id, leaving the rest of the config
+    untouched - like save_motion_sensor, a small alternative to
+    save_config. Unknown ids are refused rather than added."""
+    room = msg["room"]
+    config = dict(hass.data[DOMAIN]["config"])
+    rooms = list(config.get("rooms", []))
+    index = next((i for i, r in enumerate(rooms) if r.get("id") == room["id"]), None)
+    if index is None:
+        connection.send_error(msg["id"], "not_found", f"No room with id {room['id']}")
+        return
+    rooms[index] = room
+    config["rooms"] = rooms
+    await _store_and_apply(hass, config)
+    connection.send_result(msg["id"], {"ok": True})
+
+
 async def _store_and_apply(hass: HomeAssistant, config: dict) -> None:
     hass.data[DOMAIN]["config"] = config
     await hass.data[DOMAIN]["store"].async_save(config)
@@ -366,6 +391,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_get_config)
     websocket_api.async_register_command(hass, ws_save_config)
     websocket_api.async_register_command(hass, ws_save_motion_sensor)
+    websocket_api.async_register_command(hass, ws_save_room)
     websocket_api.async_register_command(hass, ws_apply_now)
     websocket_api.async_register_command(hass, ws_apply_room)
     websocket_api.async_register_command(hass, ws_list_areas)

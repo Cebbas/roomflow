@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.0.84 - 2026-12-18
+
+- **Warning when a light turns itself on.** A RoomFlow light (or a
+  member of a RoomFlow light group) that reports "on" at a very low
+  brightness (5/255 or less) within 30 minutes of turning off, with no
+  service call behind it, is flagged as a bulb that never really switched
+  off. RoomFlow then writes a log warning, shows a persistent
+  notification per light, adds a line to the device log and fires a
+  `roomflow_ghost_on` event for automations.
+
 ## 0.0.83 - 2026-12-18
 
 - **Plain off for bulbs that can't turn off with a transition.** Older

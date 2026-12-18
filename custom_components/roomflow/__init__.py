@@ -95,6 +95,7 @@ from .const import (
     infer_home_mode,
 )
 from .devices import async_get_roomflow_device
+from .ghost_on import async_setup_ghost_on_detector
 from .logs import async_load_logs, log_button_press, log_device_change, log_period_change
 from .thresholds import NumericConditionTracker, OPERATOR_RISE, async_seed_from_recorder, is_numeric_condition
 # websocket_api is imported lazily inside async_setup_entry (below), not
@@ -2688,6 +2689,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         async_dispatcher_send(hass, SIGNAL_RECOMPUTE)
 
     entry.async_on_unload(async_call_later(hass, STARTUP_GRACE.total_seconds() + 1, _startup_grace_over))
+
+    # Warn about lights that "turn themselves on" after being turned off
+    # (bulbs that never really switched off) - see ghost_on.py.
+    entry.async_on_unload(async_setup_ghost_on_detector(hass))
 
     # Serve the card straight from this component's own www/ folder, so
     # installing/copying just this one folder is enough for the sidebar

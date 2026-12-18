@@ -1,6 +1,8 @@
 """Websocket commands used by the RoomFlow card."""
 from __future__ import annotations
 
+import copy
+
 import voluptuous as vol
 
 from homeassistant.components import websocket_api
@@ -91,6 +93,39 @@ async def ws_save_room(hass: HomeAssistant, connection, msg):
     config["rooms"] = rooms
     await _store_and_apply(hass, config)
     connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/set_device_variant",
+        vol.Required("room_id"): str,
+        vol.Required("entity_id"): str,
+        vol.Required("key"): str,
+        vol.Required("variant"): dict,
+        vol.Optional("periods"): [str],
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_set_device_variant(hass: HomeAssistant, connection, msg):
+    """Set one behavior variant (e.g. a condition's "stadning") on one
+    device, for the given periods or every period the device has -
+    without sending the room or the whole config."""
+    config = copy.deepcopy(hass.data[DOMAIN]["config"])
+    room = next((r for r in config.get("rooms", []) if r.get("id") == msg["room_id"]), None)
+    device = room and next((d for d in room.get("devices", []) if d.get("entity_id") == msg["entity_id"]), None)
+    if device is None:
+        connection.send_error(msg["id"], "not_found", "No such room/device")
+        return
+    behaviors = device.setdefault("behaviors", {})
+    periods = msg.get("periods") or list(behaviors.keys())
+    for period in periods:
+        period_behaviors = behaviors.setdefault(period, {})
+        if not isinstance(period_behaviors, dict):
+            continue
+        period_behaviors[msg["key"]] = dict(msg["variant"])
+    await _store_and_apply(hass, config)
+    connection.send_result(msg["id"], {"ok": True, "periods": periods})
 
 
 async def _store_and_apply(hass: HomeAssistant, config: dict) -> None:
@@ -392,6 +427,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_save_config)
     websocket_api.async_register_command(hass, ws_save_motion_sensor)
     websocket_api.async_register_command(hass, ws_save_room)
+    websocket_api.async_register_command(hass, ws_set_device_variant)
     websocket_api.async_register_command(hass, ws_apply_now)
     websocket_api.async_register_command(hass, ws_apply_room)
     websocket_api.async_register_command(hass, ws_list_areas)

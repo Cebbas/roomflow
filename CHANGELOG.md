@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.0.81 - 2026-12-18
+
+- **New websocket command `roomflow/set_device_variant`** sets one
+  behavior variant (e.g. a condition's) on one device for chosen periods,
+  or every period, without sending the room or the whole config.
+
 ## 0.0.80 - 2026-12-18
 
 - **New websocket command `roomflow/save_room`** replaces one existing

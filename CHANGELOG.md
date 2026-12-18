@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.0.83 - 2026-12-18
+
+- **Plain off for bulbs that can't turn off with a transition.** Older
+  IKEA TRÅDFRI bulbs stop at level 1 when turned off with a transition
+  and report "on" again minutes later. A device flagged
+  `off_without_transition` (new websocket command
+  `roomflow/set_device_option`) is now turned off without a transition;
+  turning on still fades. A transition of 0 is no longer sent on turn-off
+  either.
+
 ## 0.0.82 - 2026-12-18
 
 - **Button lights are restored again after a house-wide Städning.** A

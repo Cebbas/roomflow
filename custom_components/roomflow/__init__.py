@@ -2839,7 +2839,14 @@ async def _apply_behavior(
 
     if device_type == DEVICE_TYPE_LIGHT:
         service_data: dict = {"entity_id": entity_id}
-        if transition is not None:
+        # Turning off with a transition goes through the level cluster on
+        # Zigbee (ZHA "off_with_transition"); older IKEA TRÅDFRI bulbs (seen
+        # live: the star lamps, fw 0x01010020) then stop at level 1 instead
+        # of switching off and report "on" again minutes later. A device
+        # flagged off_without_transition, or a 0 transition, gets a plain off.
+        if transition is not None and not (
+            state != "on" and (not transition or device.get("off_without_transition"))
+        ):
             service_data["transition"] = transition
 
         if state == "on":

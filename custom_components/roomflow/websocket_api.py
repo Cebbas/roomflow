@@ -128,6 +128,37 @@ async def ws_set_device_variant(hass: HomeAssistant, connection, msg):
     connection.send_result(msg["id"], {"ok": True, "periods": periods})
 
 
+DEVICE_OPTIONS = {"off_without_transition": bool}
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/set_device_option",
+        vol.Required("room_id"): str,
+        vol.Required("entity_id"): str,
+        vol.Required("option"): vol.In(list(DEVICE_OPTIONS)),
+        vol.Required("value"): vol.Any(bool, None),
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_set_device_option(hass: HomeAssistant, connection, msg):
+    """Set (or with None, clear) one device-level option, e.g.
+    off_without_transition, on one device."""
+    config = copy.deepcopy(hass.data[DOMAIN]["config"])
+    room = next((r for r in config.get("rooms", []) if r.get("id") == msg["room_id"]), None)
+    device = room and next((d for d in room.get("devices", []) if d.get("entity_id") == msg["entity_id"]), None)
+    if device is None:
+        connection.send_error(msg["id"], "not_found", "No such room/device")
+        return
+    if msg["value"] is None:
+        device.pop(msg["option"], None)
+    else:
+        device[msg["option"]] = msg["value"]
+    await _store_and_apply(hass, config)
+    connection.send_result(msg["id"], {"ok": True})
+
+
 async def _store_and_apply(hass: HomeAssistant, config: dict) -> None:
     hass.data[DOMAIN]["config"] = config
     await hass.data[DOMAIN]["store"].async_save(config)
@@ -428,6 +459,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_save_motion_sensor)
     websocket_api.async_register_command(hass, ws_save_room)
     websocket_api.async_register_command(hass, ws_set_device_variant)
+    websocket_api.async_register_command(hass, ws_set_device_option)
     websocket_api.async_register_command(hass, ws_apply_now)
     websocket_api.async_register_command(hass, ws_apply_room)
     websocket_api.async_register_command(hass, ws_list_areas)

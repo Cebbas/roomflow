@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.0.85 - 2026-12-18
+
+- **Button replays after a restart no longer count as presses.** Plejd
+  button entities come back from a reconnect as "unknown" while still
+  carrying their last `event_type` (e.g. "press"). That was taken as a
+  new press: after a restart a hold trigger started a hold-dim ramp with
+  no release to stop it, running the living-room stars to 100 % at
+  night. An event entity in state unknown/unavailable is now always
+  ignored, and the old-timestamp check also applies after "unknown".
+
 ## 0.0.84 - 2026-12-18
 
 - **Warning when a light turns itself on.** A RoomFlow light (or a

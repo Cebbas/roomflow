@@ -358,9 +358,17 @@ def _is_stale_reconnect_event(old_state, new_state) -> bool:
     than a fresh physical press."""
     if old_state is None or new_state is None:
         return False
-    if old_state.state != "unavailable":
-        return False
     if new_state.domain != "event":
+        return False
+    # An event entity's state is the time it last fired; "unknown" means
+    # it hasn't fired since it (re)appeared. Plejd's come back from a
+    # reconnect/restart as "unknown" but still carrying the last
+    # event_type (e.g. "press") - seen live: that started a hold-dim ramp
+    # that ran the living-room stars to 100% at night, since no release
+    # ever followed.
+    if new_state.state in ("unknown", "unavailable"):
+        return True
+    if old_state.state not in ("unavailable", "unknown"):
         return False
     reported = dt_util.parse_datetime(new_state.state)
     if reported is None:

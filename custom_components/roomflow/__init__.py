@@ -275,10 +275,13 @@ def _condition_restores_buttons(hass: HomeAssistant, room: dict, cfg: dict, cond
         + [c for c in cfg.get("floor_conditions", []) if c.get("floor_id") == floor_id]
         + list(cfg.get("house_conditions", []))
     )
-    return any(
-        c.get("id") == condition_id and c.get("restore_button_devices") and _condition_active(hass, c)
-        for c in candidates
-    )
+    # Same notion of "active" as the apply path: a room condition switched
+    # on through a same-named house/floor one (its own switch stays off)
+    # counts too - otherwise house Städning never snapshots the room's
+    # button lights and they stay on after it ends.
+    if condition_id not in _active_room_conditions(hass, room, cfg):
+        return False
+    return any(c.get("id") == condition_id and c.get("restore_button_devices") for c in candidates)
 
 
 def _snapshot_light_state(hass: HomeAssistant, entity_id: str) -> dict | None:

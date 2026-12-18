@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.0.82 - 2026-12-18
+
+- **Button lights are restored again after a house-wide Städning.** A
+  room's Städning switched on through the house's (its own switch stays
+  off) never saved the button lights' previous state, so they stayed on
+  after Städning ended. The restore check now uses the same "active"
+  rule as the rest of the apply path.
+
 ## 0.0.81 - 2026-12-18
 
 - **New websocket command `roomflow/set_device_variant`** sets one

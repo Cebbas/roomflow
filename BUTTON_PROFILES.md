@@ -27,9 +27,9 @@ Plejd buttons (via `thomasloven/hass-plejd`) already register as a native
 `event.*` entity per button (`custom_components/plejd/event.py`,
 `PlejdButtonEvent`) with exactly two possible `event_type` values:
 `press` and `release` - there's no single/double/long distinction at the
-protocol level (a "long press" is only detectable by measuring the time
-between a `press` and its matching `release`, which RoomFlow doesn't do
-today - see "Not yet supported" below).
+protocol level: a long press is only detectable by timing a `press`
+against its matching `release`, and a double press by two presses close
+together. RoomFlow's **timed** click types below do both.
 
 For a single action regardless of how long the button was held, use the
 **Entity** option, entity = your button's `event.*` entity, click type =
@@ -73,6 +73,21 @@ Set up a button like this:
   `long_press` starts ramping immediately (no extra delay - the hold is
   already confirmed), `release` stops it, and a `single_press` is never
   treated as the start of a hold.
+- **Something else on a double tap**: a third trigger on the same entity
+  with click type **Double press (timed)**. Two `single_press` within
+  500 ms are one double press. The **Single** trigger then waits 500 ms
+  after each tap before toggling, so the first tap of a double doesn't
+  toggle the light as well - that delay only exists on buttons that have
+  a double-press trigger.
+
+#### Double press on plain press/release buttons
+
+**Double press (timed)** works on stock Plejd (`press`/`release`) too:
+a short press-release followed by another within 500 ms, or a second
+`press` arriving with no `release` in between - on the Plejd mesh a fast
+double tap usually loses the first release, so that second press is the
+double tap. Pair it with **Short press (timed)** for the single tap; it
+waits out the same 500 ms window while a double trigger exists.
 
 ## Built-in profiles
 

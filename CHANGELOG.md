@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 0.0.86 - 2026-12-19
+
+- **Double press for Plejd buttons.** New click type **Double press
+  (timed)** (`double_press_timed`) for entity buttons that can't tell a
+  double tap apart themselves. Two short taps on the same button within
+  500 ms (patched Plejd: two `single_press`) count as one double press,
+  and so does a second `press` with no `release` in between (a fast
+  double tap on the stock Plejd mesh, where the first release is lost).
+  While a button has a double-press trigger, its **Single** and **Short
+  press (timed)** triggers wait those 500 ms before running, so the first
+  tap of a double never also toggles the light; buttons without one react
+  as fast as before. A held-back tap shows up in the Buttons log as
+  "held back (first tap of a double press)". Replaces the
+  `plejd_knapp_klassificering.yaml` automation in the HA config.
+
 ## 0.0.85 - 2026-12-18
 
 - **Button replays after a restart no longer count as presses.** Plejd

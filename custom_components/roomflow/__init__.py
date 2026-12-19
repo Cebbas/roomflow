@@ -78,6 +78,9 @@ from .const import (
     CLICK_TYPE_SHORT_TIMED,
     CLICK_TYPE_LONG_TIMED,
     DEFAULT_LONG_PRESS_MS,
+    CLICK_TYPE_DOUBLE_TIMED,
+    DEFAULT_DOUBLE_PRESS_MS,
+    SINGLE_TAP_CLICK_TYPES,
     CLICK_TYPE_HOLD,
     HOLD_DIM_STEP,
     HOLD_DIM_INTERVAL_SECONDS,
@@ -330,6 +333,30 @@ def _click_type_value_matches(click_type: str | None, *candidates: str | None) -
     if click_type == "any":
         return True
     return any(click_type.lower() in (candidate or "").lower() for candidate in candidates)
+
+
+def _button_event_kind(state) -> str | None:
+    """Coarse kind of a button entity state, for double-tap detection:
+    "release", "long" (e.g. patched Plejd's long_press, fired while still
+    held), "tap" (a completed short tap the hardware classified itself,
+    e.g. patched Plejd's single_press), "press" (a bare press with no
+    classification, e.g. stock Plejd), or None. Reads both the plain state
+    and the event_type attribute, same as _click_type_matches."""
+    if state is None:
+        return None
+    candidates = [
+        (state.state or "").lower(),
+        ((state.attributes or {}).get("event_type") or "").lower(),
+    ]
+    if any("release" in c for c in candidates):
+        return "release"
+    if any("long" in c for c in candidates):
+        return "long"
+    if any(k in c for c in candidates for k in ("single", "short")):
+        return "tap"
+    if any("press" in c for c in candidates):
+        return "press"
+    return None
 
 
 def _click_type_matches(trigger: dict, event: Event) -> bool:
@@ -917,6 +944,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data[DOMAIN]["entry"] = entry
     hass.data[DOMAIN].setdefault("button_unsubs", [])
     hass.data[DOMAIN].setdefault("button_press_started", {})
+    hass.data[DOMAIN].setdefault("button_last_tap", {})
+    hass.data[DOMAIN].setdefault("button_tap_class", {})
     hass.data[DOMAIN].setdefault("hold_dim_timers", {})
     hass.data[DOMAIN].setdefault("hold_dim_pending", {})
     hass.data[DOMAIN].setdefault("hold_dim_direction", {})
@@ -1608,6 +1637,118 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     # ---------- Physical buttons ----------
 
+    def _entity_double_window(entity_id: str | None) -> timedelta | None:
+        """The double-tap window for this entity if any button trigger on it
+        uses CLICK_TYPE_DOUBLE_TIMED, else None - double-tap tracking (and
+        holding back single taps) only happens for entities that ask for it."""
+        if not entity_id:
+            return None
+        windows = [
+            t.get("double_press_ms") or DEFAULT_DOUBLE_PRESS_MS
+            for t in hass.data[DOMAIN]["config"].get("button_triggers", [])
+            if t.get("entity_id") == entity_id and t.get("click_type") == CLICK_TYPE_DOUBLE_TIMED
+        ]
+        return timedelta(milliseconds=max(windows)) if windows else None
+
+    def _classify_tap(entity_id: str, old_state, new_state, window: timedelta) -> str | None:
+        """"double", "tap" or None for this state change of a button entity.
+
+        Every trigger bound to the entity gets its own listener, so this is
+        computed once per state change and cached - the classification
+        consumes the previous tap, and a second listener redoing that would
+        see the tap already gone. All times are the states' last_updated:
+        patched Plejd fires single_press and release back to back, and an
+        event entity's state (its timestamp) doesn't always change between
+        the two, so last_changed would not move.
+
+        - "tap": a completed short tap - a classified one (single_press),
+          or a bare press followed by its release within the long-press
+          threshold.
+        - "double": a tap within `window` of the previous one, or a second
+          bare press with no release in between (how a fast double tap
+          shows up on the Plejd mesh: the first release gets lost)."""
+        if new_state is None:
+            return None
+        now = new_state.last_updated
+        # Keyed on the event_type too, so single_press and the release right
+        # behind it can never share a cache entry even on an identical
+        # timestamp.
+        cache_key = (now, new_state.state, (new_state.attributes or {}).get("event_type"))
+        cache = hass.data[DOMAIN]["button_tap_class"]
+        cached = cache.get(entity_id)
+        if cached is not None and cached[0] == cache_key:
+            return cached[1]
+
+        track = hass.data[DOMAIN]["button_last_tap"].setdefault(
+            entity_id, {"tap": None, "double": None, "press": None}
+        )
+        long_ms = timedelta(milliseconds=DEFAULT_LONG_PRESS_MS)
+        kind = _button_event_kind(new_state)
+        old_kind = _button_event_kind(old_state)
+        result = None
+        if kind == "press":
+            prev_press = old_state.last_updated if old_state is not None else None
+            track["press"] = now
+            if (
+                old_kind == "press"
+                and prev_press is not None
+                and prev_press != track["double"]
+                and now - prev_press <= window + long_ms
+            ):
+                result = "double"
+        elif kind == "tap" or (kind == "release" and old_kind == "press"):
+            if kind == "tap":
+                completed = True
+            else:
+                started = track["press"]
+                # The release of a press that already counted as the second
+                # half of a double is not a new tap.
+                completed = started is not None and started != track["double"] and now - started < long_ms
+            if completed:
+                result = "double" if track["tap"] is not None and now - track["tap"] <= window else "tap"
+
+        if result == "double":
+            track["tap"] = None
+            track["double"] = now
+        elif result == "tap":
+            track["tap"] = now
+        cache[entity_id] = (cache_key, result)
+        return result
+
+    async def _run_trigger_attachments(trigger: dict, entity_id: str | None, state_label: str) -> None:
+        cfg = hass.data[DOMAIN]["config"]
+        attachments = _button_attachments_for_trigger(cfg, trigger.get("id"))
+        for room, device, attachment in attachments:
+            await _run_button_attachment(room, device, attachment, trigger)
+        log_button_press(
+            hass,
+            trigger_name=trigger.get("name") or entity_id or "?",
+            entity_id=entity_id,
+            state_label=state_label,
+            outcome="ran" if attachments else "no_attachments",
+            detail=str(len(attachments)) if attachments else None,
+        )
+
+    def _run_unless_double(trigger: dict, entity_id: str, state_label: str, window: timedelta) -> None:
+        """Run a single-tap trigger once `window` has passed without this tap
+        turning into the first half of a double tap."""
+        tap_at = hass.data[DOMAIN]["button_last_tap"].get(entity_id, {}).get("tap")
+
+        async def _fire(_now) -> None:
+            if hass.data[DOMAIN]["button_last_tap"].get(entity_id, {}).get("tap") != tap_at:
+                log_button_press(
+                    hass,
+                    trigger_name=trigger.get("name") or entity_id or "?",
+                    entity_id=entity_id,
+                    state_label=state_label,
+                    outcome="part_of_double",
+                    detail=trigger.get("click_type"),
+                )
+                return
+            await _run_trigger_attachments(trigger, entity_id, state_label)
+
+        async_call_later(hass, window.total_seconds(), _fire)
+
     async def _handle_button_press(trigger: dict, event: Event) -> None:
         old_state = event.data.get("old_state")
         new_state = event.data.get("new_state")
@@ -1627,8 +1768,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             )
             return
 
+        # Classify before the first await: every trigger on this entity has
+        # its own listener, and they must all see the same tap history.
+        entity_id = trigger.get("entity_id")
+        double_window = _entity_double_window(entity_id)
+        tap_class = _classify_tap(entity_id, old_state, new_state, double_window) if double_window else None
+
+        if click_type == CLICK_TYPE_DOUBLE_TIMED:
+            # Silent on everything but a double tap - logging every ordinary
+            # press as a mismatch here would drown out the useful rows.
+            if tap_class == "double":
+                await _run_trigger_attachments(trigger, entity_id, "double_press")
+            return
+
         if click_type in TIMED_CLICK_TYPES:
-            await _handle_timed_button_press(trigger, event, new_state, click_type)
+            await _handle_timed_button_press(trigger, event, new_state, click_type, tap_class, double_window)
             return
 
         if click_type == CLICK_TYPE_HOLD:
@@ -1653,22 +1807,30 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             )
             return
 
-        cfg = hass.data[DOMAIN]["config"]
-        attachments = _button_attachments_for_trigger(cfg, trigger.get("id"))
-        for room, device, attachment in attachments:
-            await _run_button_attachment(room, device, attachment, trigger)
+        if click_type in SINGLE_TAP_CLICK_TYPES and double_window is not None:
+            if tap_class == "double":
+                log_button_press(
+                    hass,
+                    trigger_name=trigger_name,
+                    entity_id=entity_id,
+                    state_label=state_label,
+                    outcome="part_of_double",
+                    detail=click_type,
+                )
+                return
+            if tap_class == "tap":
+                _run_unless_double(trigger, entity_id, state_label, double_window)
+                return
 
-        log_button_press(
-            hass,
-            trigger_name=trigger_name,
-            entity_id=trigger.get("entity_id"),
-            state_label=state_label,
-            outcome="ran" if attachments else "no_attachments",
-            detail=str(len(attachments)) if attachments else None,
-        )
+        await _run_trigger_attachments(trigger, entity_id, state_label)
 
     async def _handle_timed_button_press(
-        trigger: dict, event: Event, new_state, click_type: str
+        trigger: dict,
+        event: Event,
+        new_state,
+        click_type: str,
+        tap_class: str | None = None,
+        double_window: timedelta | None = None,
     ) -> None:
         """Derive short_press_timed/long_press_timed from a plain
         press/release pair (hardware with no click-duration classification
@@ -1718,19 +1880,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             )
             return
 
-        cfg = hass.data[DOMAIN]["config"]
-        attachments = _button_attachments_for_trigger(cfg, trigger.get("id"))
-        for room, device, attachment in attachments:
-            await _run_button_attachment(room, device, attachment, trigger)
+        if resolved == CLICK_TYPE_SHORT_TIMED and double_window is not None:
+            if tap_class == "double":
+                log_button_press(
+                    hass,
+                    trigger_name=trigger_name,
+                    entity_id=entity_id,
+                    state_label=state_label,
+                    outcome="part_of_double",
+                    detail=click_type,
+                )
+                return
+            if tap_class == "tap":
+                _run_unless_double(trigger, entity_id, state_label, double_window)
+                return
 
-        log_button_press(
-            hass,
-            trigger_name=trigger_name,
-            entity_id=entity_id,
-            state_label=state_label,
-            outcome="ran" if attachments else "no_attachments",
-            detail=str(len(attachments)) if attachments else None,
-        )
+        await _run_trigger_attachments(trigger, entity_id, state_label)
 
     def _stop_hold_dim(key: str) -> None:
         """Stop a running (or pending) hold-to-dim ramp - when RoomFlow itself

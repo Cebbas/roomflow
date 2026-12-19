@@ -514,6 +514,7 @@ const STRINGS = {
     log_outcome_no_attachments: "not attached to anything",
     log_outcome_click_type_mismatch: "ignored (click type didn't match)",
     log_outcome_stale_reconnect: "ignored (stale reconnect echo, not a real press)",
+    log_outcome_part_of_double: "held back (first tap of a double press)",
 
     add_room_header: "Add room",
     custom_name_option: "— Custom name —",
@@ -618,6 +619,7 @@ const STRINGS = {
     click_type_release: "Release (raw event.* entities, e.g. Plejd)",
     click_type_short_press_timed: "Short press (timed)",
     click_type_long_press_timed: "Long press (timed)",
+    click_type_double_press_timed: "Double press (timed)",
     click_type_hold: "Hold",
     custom_long_press_threshold_label: "Custom long-press threshold",
     trigger_source_entity: "Entity",
@@ -872,6 +874,7 @@ const STRINGS = {
     log_outcome_no_attachments: "inte kopplad till något",
     log_outcome_click_type_mismatch: "ignorerad (klicktyp matchade inte)",
     log_outcome_stale_reconnect: "ignorerad (gammal återanslutnings-signal, inte ett riktigt tryck)",
+    log_outcome_part_of_double: "väntade (första trycket i ett dubbeltryck)",
 
     add_room_header: "Lägg till rum",
     custom_name_option: "— Eget namn —",
@@ -976,6 +979,7 @@ const STRINGS = {
     click_type_release: "Släpp (rå event.*-entitet, t.ex. Plejd)",
     click_type_short_press_timed: "Kort tryck (tidsbaserat)",
     click_type_long_press_timed: "Långt tryck (tidsbaserat)",
+    click_type_double_press_timed: "Dubbeltryck (tidsbaserat)",
     click_type_hold: "Håll in",
     custom_long_press_threshold_label: "Egen tröskel för långtryck",
     trigger_source_entity: "Entitet",
@@ -1260,6 +1264,7 @@ const STRINGS = {
     click_type_release: "Slipp (rå event.*-entitet, f.eks. Plejd)",
     click_type_short_press_timed: "Kort trykk (tidsbasert)",
     click_type_long_press_timed: "Langt trykk (tidsbasert)",
+    click_type_double_press_timed: "Dobbelttrykk (tidsbasert)",
     click_type_hold: "Hold inne",
     custom_long_press_threshold_label: "Egen terskel for langt trykk",
     trigger_source_entity: "Entitet",
@@ -1474,6 +1479,7 @@ const STRINGS = {
     click_type_release: "Slip (rå event.*-enhed, f.eks. Plejd)",
     click_type_short_press_timed: "Kort tryk (tidsbaseret)",
     click_type_long_press_timed: "Langt tryk (tidsbaseret)",
+    click_type_double_press_timed: "Dobbelttryk (tidsbaseret)",
     click_type_hold: "Hold nede",
     custom_long_press_threshold_label: "Egen tærskel for langt tryk",
     trigger_source_entity: "Entitet",
@@ -1688,6 +1694,7 @@ const STRINGS = {
     click_type_release: "Vapautus (raaka event.*-entiteetti, esim. Plejd)",
     click_type_short_press_timed: "Lyhyt painallus (ajastettu)",
     click_type_long_press_timed: "Pitkä painallus (ajastettu)",
+    click_type_double_press_timed: "Kaksoispainallus (ajastettu)",
     click_type_hold: "Pidä painettuna",
     custom_long_press_threshold_label: "Oma kynnysarvo pitkälle painallukselle",
     trigger_source_entity: "Entiteetti",
@@ -1902,6 +1909,7 @@ const STRINGS = {
     click_type_release: "Loslassen (rohe event.*-Entität, z. B. Plejd)",
     click_type_short_press_timed: "Kurzer Druck (zeitbasiert)",
     click_type_long_press_timed: "Langer Druck (zeitbasiert)",
+    click_type_double_press_timed: "Doppelter Druck (zeitbasiert)",
     click_type_hold: "Halten",
     custom_long_press_threshold_label: "Eigener Schwellenwert für langen Druck",
     trigger_source_entity: "Entität",
@@ -2116,6 +2124,7 @@ const STRINGS = {
     click_type_release: "Relâchement (entité event.* brute, ex. Plejd)",
     click_type_short_press_timed: "Appui court (chronométré)",
     click_type_long_press_timed: "Appui long (chronométré)",
+    click_type_double_press_timed: "Double appui (chronométré)",
     click_type_hold: "Maintenir",
     custom_long_press_threshold_label: "Seuil personnalisé pour appui long",
     trigger_source_entity: "Entité",
@@ -2330,6 +2339,7 @@ const STRINGS = {
     click_type_release: "Loslaten (ruwe event.*-entiteit, bijv. Plejd)",
     click_type_short_press_timed: "Korte druk (getimed)",
     click_type_long_press_timed: "Lange druk (getimed)",
+    click_type_double_press_timed: "Dubbele druk (getimed)",
     click_type_hold: "Ingedrukt houden",
     custom_long_press_threshold_label: "Aangepaste drempel voor lange druk",
     trigger_source_entity: "Entiteit",
@@ -6389,6 +6399,7 @@ class RoomFlowCard extends HTMLElement {
       release: this._t("click_type_release"),
       short_press_timed: this._t("click_type_short_press_timed"),
       long_press_timed: this._t("click_type_long_press_timed"),
+      double_press_timed: this._t("click_type_double_press_timed"),
       hold: this._t("click_type_hold"),
     };
 
@@ -6462,6 +6473,7 @@ class RoomFlowCard extends HTMLElement {
                   ? `
               <option value="short_press_timed">${clickTypeLabels.short_press_timed}</option>
               <option value="long_press_timed">${clickTypeLabels.long_press_timed}</option>
+              <option value="double_press_timed">${clickTypeLabels.double_press_timed}</option>
               <option value="hold">${clickTypeLabels.hold}</option>`
                   : ""
               }

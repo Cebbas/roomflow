@@ -1,7 +1,7 @@
 import uuid
 
 DOMAIN = "roomflow"
-VERSION = "0.0.85"
+VERSION = "0.0.86"
 STORAGE_KEY = "roomflow.rooms"
 STORAGE_VERSION = 1
 
@@ -520,6 +520,21 @@ CLICK_TYPE_SHORT_TIMED = "short_press_timed"
 CLICK_TYPE_LONG_TIMED = "long_press_timed"
 TIMED_CLICK_TYPES = (CLICK_TYPE_SHORT_TIMED, CLICK_TYPE_LONG_TIMED)
 DEFAULT_LONG_PRESS_MS = 500
+
+# click_type for a double tap on an entity-based button whose hardware
+# doesn't classify double taps itself - Plejd's event.* entities, both the
+# plain press/release kind and the patched single_press/long_press/release
+# kind (see BUTTON_PROFILES.md). Two completed taps on the same entity
+# within DEFAULT_DOUBLE_PRESS_MS count as one double tap, and so does a
+# second "press" arriving with no "release" in between (that's how a fast
+# double tap shows up on the Plejd mesh - the first release is lost).
+# While an entity has a double trigger, its single/short-press triggers
+# wait out the same window before running, so the first tap of a double
+# never also toggles the light; entities without one react as before.
+CLICK_TYPE_DOUBLE_TIMED = "double_press_timed"
+DEFAULT_DOUBLE_PRESS_MS = 500
+# click_types that a double tap on the same entity must hold back.
+SINGLE_TAP_CLICK_TYPES = ("single", CLICK_TYPE_SHORT_TIMED)
 
 # click_type for a button trigger meant to drive a hold_dim attachment
 # (continuous brightness ramp for as long as the button is held) - unlike
